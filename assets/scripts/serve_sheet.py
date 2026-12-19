@@ -7,8 +7,10 @@ Why a server: a web page may put text and PNG images on the clipboard, never a v
 for the page: a click on a video tile asks it to place that file on the operating system's clipboard (as if it had been
 copied in the file manager), and the user pastes it into the video tool with Ctrl+V.
 
-Safety: listens on 127.0.0.1 only; copies only files that sit inside --dir and have a media extension; the request must
-carry the header the sheet sends (a page from another site cannot add it without a pre-flight this server refuses).
+Safety: listens on 127.0.0.1 only; copies only files that sit inside --dir and have a media extension. The request must
+carry the header the served sheet sends (a page from another site cannot add it without a pre-flight this server refuses),
+or come from the sheet opened as a file (Origin: null). The worst such a request can do is put one of the project's own
+media files on the clipboard.
 Windows uses PowerShell Set-Clipboard, macOS osascript, Linux wl-copy or xclip (text/uri-list) when installed.
 """
 import argparse
@@ -54,9 +56,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-    def end_headers(self):                     # a rebuilt sheet must never come from the browser cache
-        self.send_header('Cache-Control', 'no-store')
-        super().end_headers()
 
     def _json(self, code, obj):
         body = json.dumps(obj).encode()
@@ -75,8 +74,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_response(403)
         self.end_headers()
 
+    def end_headers(self):                     # a rebuilt sheet must never come from the browser cache
+        self.send_header('Cache-Control', 'no-store')
+        if self.headers.get('Origin') == 'null':   # the sheet opened as a file may read the answer to its copy request
+            self.send_header('Access-Control-Allow-Origin', 'null')
+        super().end_headers()
+
     def do_POST(self):
-        if self.path != '/__sheet/copy-file' or self.headers.get('X-Sheet') != '1':
+        # allowed: the served sheet (same origin, custom header) or the sheet opened as a file (Origin: null). Either way the
+        # server only ever puts a media file from inside --dir on the clipboard.
+        from_file = self.headers.get('Origin') == 'null'
+        if self.path != '/__sheet/copy-file' or not (self.headers.get('X-Sheet') == '1' or from_file):
             return self._json(403, {'ok': False, 'error': 'not allowed'})
         try:
             data = json.loads(self.rfile.read(int(self.headers.get('Content-Length', '0'))) or b'{}')

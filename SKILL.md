@@ -5,13 +5,13 @@ license: MIT
 metadata:
   author: Bang Tutorial
   author_url: https://youtube.com/bangtutorial
-  version: "1.5.0"
+  version: "1.5.1"
   updated: "2026-12-20"
 ---
 
 # Bang Animation Flatink — flat hand-inked 2D shorts driven by a 3D clay previs
 
-**v1.5.0 · by [Bang Tutorial](https://youtube.com/bangtutorial) · MIT.** What changed in each version: `CHANGELOG.md`.
+**v1.5.1 · by [Bang Tutorial](https://youtube.com/bangtutorial) · MIT.** What changed in each version: `CHANGELOG.md`.
 
 The look: flat 2D cartoon characters with thin, slightly wobbly hand-drawn ink lines, one flat skin colour with sparse ink
 texture marks, caricatured faces, smooth 3D-like movement drawn flat, over softly lit painted backgrounds, with a camera that keeps

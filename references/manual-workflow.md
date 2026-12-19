@@ -96,19 +96,22 @@ project/
 - **Assemble:** the files to send back.
 - **Click a picture = copy it** to the clipboard, ready to paste into the video tool. Images are embedded in the page
   (JPEG, longest side 1600 px, about 0.4 MB each) so this also works from a local file.
-- **Click a video clip = copy the file**, when the page is open through the local sheet server:
-  `python serve_sheet.py --dir <project> --port 8791`, then `http://localhost:8791/sheet.html`. A web page may only put text
-  and PNG images on the clipboard, never a video file, so the page asks this small server to place the clip on the operating
-  system's clipboard (as if it had been copied in the file manager); the user pastes it with Ctrl+V. The tile then reads
-  "Copied, now paste". Without the server (page opened as a file, or sent as one file) the same click downloads the clip.
-  The clip can also be dragged out of the page. The server listens on 127.0.0.1 only and copies only media files inside
+- **Click a video clip = copy the file, never a download.** A web page may only put text and PNG images on the clipboard,
+  never a video file, so the page asks the local sheet server (`python serve_sheet.py --dir <project> --port 8791`) to
+  place the clip on the operating system's clipboard (as if it had been copied in the file manager); the user pastes it
+  with Ctrl+V and the tile reads "Copied, now paste". It works both at `http://localhost:8791/sheet.html` and when
+  `sheet.html` is double-clicked (opened as a file, the page calls the server on `--port`, default 8791). With no server
+  running the tile reads "Not copied"; it never downloads or opens the clip. Every tile carries the clip's path
+  (`data-path`), so an `--inline-media` sheet copies the file too. The clip can also be dragged out of the page. The server listens on 127.0.0.1 only and copies only media files inside
   the project folder. Whether a pasted file is accepted is up to the video tool: if it is not, drag the clip or upload it.
 - `--inline-media` embeds the clay clips and the preview too: one file that works anywhere (sent through chat, opened on a
   phone) at the cost of size. Without it the page links to `clay/*.mp4` next to it.
 - English, like the prompts. Light theme, fluid layout, works at phone width.
 
 Start `serve_sheet.py` (in Claude Code: a launch entry, so it keeps running) and give the user the `http://localhost:8791/sheet.html`
-link to open in their normal browser (Chrome or Edge). Inside the Claude desktop preview pane the
+link to open in their normal browser (Chrome or Edge). The page text never mentions the server: starting it is the
+agent's job. If port 8791 is taken (or an old server there does not answer), run the server on another port and build the
+sheet with the same `--port`. Inside the Claude desktop preview pane the
 clipboard is blocked: buttons then answer "Select the text and copy" / "Right-click, Copy image".
 
 ## If the user's tools differ
@@ -130,6 +133,8 @@ clipboard is blocked: buttons then answer "Select the text and copy" / "Right-cl
 - Video click through `serve_sheet.py` on Windows: the tile answered "Copied, now paste" and the OS clipboard held the
   clip as a file (`Get-Clipboard -Format FileDropList`). Requests without the sheet's header, outside the folder or for
   non-media files were refused (403 / 404 / 403). The user then pasted the clip into their video tool in Chrome and it was accepted.
+- Copy-only video tiles (v1.5.1, Windows, Chrome): served page and double-clicked `sheet.html` both put the clip on the
+  clipboard as a file; an `--inline-media` sheet too; nothing downloads or opens.
   The macOS and Linux paths are untested.
 - `word_times.py` (83 words), `clay_package.py` (preview + 3 references) and `assemble.py` (45.0 s, 1080 x 1920,
   36 caption cards, -14.8 LUFS) ran on real project files.

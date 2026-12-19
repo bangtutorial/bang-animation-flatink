@@ -6,7 +6,7 @@
 
 **An agent skill for narrated 2D shorts in a flat, hand-inked cartoon look, made with AI video and steered by a 3D clay previs.**
 
-[![Version](https://img.shields.io/badge/version-1.5.0-c8902e?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.5.1-c8902e?style=flat-square)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3fa34d?style=flat-square)](LICENSE)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-1c2a4a?style=flat-square)](#install)
 [![three.js](https://img.shields.io/badge/three.js-r187-000000?style=flat-square)](https://threejs.org)
@@ -107,8 +107,8 @@ Close-up, one expression, one story prop, a two-line hook partly behind the head
 
 <p align="center"><img src="docs/production-sheet.jpg" alt="The tabbed HTML production sheet, Videos tab" width="720"></p>
 
-Script · Images · Preview · Videos · Assemble. Click a reference picture to copy it; served through `serve_sheet.py`, a click
-copies the clay video file itself, ready to paste into a video tool.
+Script · Images · Preview · Videos · Assemble. Click a reference picture to copy it; click a clay clip and the video file
+itself is copied (through the small local `serve_sheet.py`), ready to paste into a video tool. Nothing is downloaded.
 
 ## Quick start
 

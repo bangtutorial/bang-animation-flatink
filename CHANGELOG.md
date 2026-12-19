@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.1 — 2026-12-20
+
+**Video tiles copy, never download.** In the production sheet a click on a clay clip now only copies the video file to
+the clipboard: through the served page as before, and also when `sheet.html` is double-clicked (the page then calls the
+sheet server on `--port`, default 8791; `serve_sheet.py` accepts that one request from a file page and still copies only
+media files inside `--dir`). With no server running the tile reads "Not copied" instead of downloading or opening the
+clip. Each tile carries the clip's path, so `--inline-media` sheets copy too. The Videos tab text no longer mentions
+the server.
+
 ## 1.5.0 — 2026-12-20
 
 **First public release.** README with pictures from the test films, MIT `LICENSE`, a Claude Code plugin manifest

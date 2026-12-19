@@ -10,7 +10,7 @@
       "source": "./",
       "displayName": "Bang Animation Flatink",
       "description": "True-story script structure, text-only character sheet and background prompts, a colour-coded three.js clay previs for camera moves, video prompt templates for Seedance 2.0, captions, thumbnails, and a tabbed HTML production sheet for the manual hand-off.",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "author": {
         "name": "Bang Tutorial",
         "url": "https://youtube.com/bangtutorial"

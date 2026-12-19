@@ -1,6 +1,6 @@
 """Build the production sheet: one self-contained HTML page for the manual hand-off workflow.
 
-    python build_sheet.py spec.json --out sheet.html [--max-side 1600] [--inline-media]
+    python build_sheet.py spec.json --out sheet.html [--max-side 1600] [--inline-media] [--port 8791]
 
 The sheet replaces a long .md hand-off. It is read-only (tabs, copy buttons, nothing to tick):
   Script · Images · Preview · Videos · Assemble
@@ -26,7 +26,9 @@ spec.json (paths are relative to the spec file):
 }
 "videos" entries without "prompt" are enough for the Preview tab; the Videos tab opens once every video has a prompt.
 Images are embedded (JPEG, longest side --max-side) so a click can copy them to the clipboard even from a file:// page.
-Clay clips are linked by relative path; --inline-media embeds them too (bigger file, works anywhere, Download works).
+Clay clips are linked by relative path; --inline-media embeds them too (bigger file, works anywhere).
+A click on a clay clip copies the FILE (through serve_sheet.py), never downloads or opens it: served, the page asks its own
+server; opened as a file, it asks the sheet server on --port (default 8791). With no server running the tile says so.
 """
 import argparse
 import base64
@@ -42,6 +44,7 @@ ap.add_argument('spec')
 ap.add_argument('--out', default='sheet.html')
 ap.add_argument('--max-side', type=int, default=1600)
 ap.add_argument('--inline-media', action='store_true')
+ap.add_argument('--port', type=int, default=8791, help='port of serve_sheet.py, used when the sheet is opened as a file')
 a = ap.parse_args()
 
 base = os.path.dirname(os.path.abspath(a.spec))
@@ -78,8 +81,13 @@ def media_src(rel):
         return rel.replace('\\', '/'), False
     if a.inline_media:
         return 'data:video/mp4;base64,' + base64.b64encode(open(path, 'rb').read()).decode(), True
+    return rel_link(rel), True
+
+
+def rel_link(rel):
+    """The file's path relative to the sheet, used by serve_sheet.py to copy it (also when the clip is inlined)."""
     out_dir = os.path.dirname(os.path.abspath(a.out))
-    return os.path.relpath(path, out_dir).replace('\\', '/'), True
+    return os.path.relpath(os.path.join(base, rel), out_dir).replace('\\', '/')
 
 
 IMG = {}
@@ -172,9 +180,9 @@ def panel_videos():
     for v in videos:
         csrc, ok = media_src(v['clay'])
         cname = os.path.basename(v['clay'])
-        tiles = '''<button class="tile" draggable="true" data-copy-file="%s" data-name="%s"><span class="thumb"><video muted loop playsinline preload="metadata" src="%s"></video>
+        tiles = '''<button class="tile" draggable="true" data-copy-file="%s" data-path="%s" data-name="%s"><span class="thumb"><video muted loop playsinline preload="metadata" src="%s"></video>
 <b>VIDEO</b></span><span class="slot">Video reference</span><code>%s</code><span class="act">Click to copy</span></button>''' % (
-            E(csrc), E(cname), E(csrc if a.inline_media else csrc + '#t=1'), E(cname))
+            E(csrc), E(rel_link(v['clay'])), E(cname), E(csrc if a.inline_media else csrc + '#t=1'), E(cname))
         for k, f in enumerate(v.get('attach', [])):
             if f in IMG:
                 tiles += '''<button class="tile" data-copy-img="%s"><span class="thumb"><img data-img="%s" alt="%s"></span>
@@ -193,9 +201,8 @@ def panel_videos():
                  '<p class="small soft">%s</p>' % E(v['note']) if v.get('note') else '', E(v['prompt']), E(v.get('out', '')))
     return '''<div class="row-head"><h2>Step 4 · Videos</h2><span class="count">%d clips</span></div>
 <p class="lead">Generate %d clips with the same settings: %s. Attach the references in the order shown, because the prompt
-calls the images by number. Click a reference to copy it, then paste it into your video tool with Ctrl+V. Copying the video
-clip needs this page to be open through the local sheet server (<code>serve_sheet.py</code>); without it the click
-downloads the clip instead. You can also drag the clip.</p>
+calls the images by number. Click a reference to copy it, then paste it into your video tool with Ctrl+V. You can also
+drag the clip.</p>
 <div class="bar">%s</div>%s''' % (len(videos), len(videos), E(spec.get('video_settings', '')), bar, cards)
 
 
@@ -323,6 +330,7 @@ function show(k) {
 tabs.forEach(function (t) { t.addEventListener('click', function () { show(t.dataset.tab); }); });
 const want = location.hash.slice(1);
 show(tabs.some(function (t) { return t.dataset.tab === want; }) ? want : %s);
+const PORT = %d;
 let HELPER = false;      // true when the page is served by serve_sheet.py, which can put a FILE on the clipboard
 fetch('/__sheet/ping').then(function (r) { return r.ok ? r.json() : null; })
   .then(function (j) { HELPER = !!(j && j.copy_file); }).catch(function () {});
@@ -346,17 +354,19 @@ document.addEventListener('click', async function (ev) {
   if (!b) return;
   if (b.dataset.copyFile !== undefined) {
     const act = b.querySelector('.act'), src = b.dataset.copyFile;
-    if (HELPER && src.indexOf('data:') !== 0) {
-      try {
-        const r = await fetch('/__sheet/copy-file', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Sheet': '1' },
-          body: JSON.stringify({ path: new URL(src, location.href).pathname }) });
-        const j = await r.json();
-        if (j.ok) { flash(act, 'Copied, now paste'); return; }
+    const rel = b.dataset.path || (src.indexOf('data:') !== 0 ? src : '');
+    let ok = false;
+    if (rel) {
+      try {          // served page: same-origin call; page opened as a file: call the local sheet server directly
+        const r = HELPER
+          ? await fetch('/__sheet/copy-file', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Sheet': '1' },
+              body: JSON.stringify({ path: new URL(rel, location.href).pathname }) })
+          : await fetch('http://127.0.0.1:' + PORT + '/__sheet/copy-file', { method: 'POST',
+              headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ path: rel }) });
+        ok = !!(await r.json()).ok;
       } catch (e) {}
     }
-    const link = document.createElement('a'); link.href = src; link.download = b.dataset.name;
-    document.body.appendChild(link); link.click(); link.remove();
-    flash(act, 'Downloaded');
+    flash(act, ok ? 'Copied, now paste' : 'Not copied');
     return;
   }
   if (b.dataset.copyImg) {
@@ -379,7 +389,7 @@ document.querySelectorAll('.tile video, .clip-thumb').forEach(function (v) {
   host.addEventListener('mouseenter', function () { v.play().catch(function () {}); });
   host.addEventListener('mouseleave', function () { v.pause(); });
 });
-''' % (json.dumps(IMG), json.dumps(first))
+''' % (json.dumps(IMG), json.dumps(first), a.port)
 
 page = '''<!doctype html>
 <html lang="en">
