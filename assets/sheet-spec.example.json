@@ -1,0 +1,159 @@
+{
+ "title": "Black Bart",
+ "format": "Short 9:16 · 45 seconds · English narration",
+ "video_title": "He Robbed 28 Stagecoaches And Got Caught By His Laundry",
+ "narration_file": "narration.mp3",
+ "images_dir": "refs",
+ "scenes": [
+  {
+   "tag": "V1 · 0-15 s",
+   "text": "A stagecoach rattles down a mountain road. Then a man steps out from behind a rock. A flour sack over his head. A shotgun in his hands.",
+   "line": "BLACK BART: “Please throw down the box.”"
+  },
+  {
+   "tag": "V2 · 15-30 s",
+   "text": "He robs twenty-eight stagecoaches in eight years. He never fires a single shot. He even leaves poems behind. Then, at his last robbery... the guard shoots back."
+  },
+  {
+   "tag": "V3 · 30-45 s",
+   "text": "He escapes, but drops a handkerchief. On it, a laundry mark. Detectives check ninety-one laundries... and find a polite gentleman with a cane. Black Bart. Caught by his laundry."
+  }
+ ],
+ "images": [
+  {
+   "id": "G1",
+   "title": "Black Bart sheet",
+   "model": "GPT Image 2.6",
+   "size": "16:9 · 2K",
+   "file": "sheet_bart.png",
+   "attach": [],
+   "prompt": "Character reference sheet, flat 2D cartoon illustration in a mid-century modern TV animation style, solid flat colour fills only.\nLine work: THIN near-black outlines drawn by hand, slightly wobbly and uneven, tapering at the ends.\nSkin is ONE flat colour with no shading. Sparse ink texture marks and short hatch strokes on the cheeks.\nProportions: adult anatomy, about seven heads tall, the same for every character in the cast.\nCharacter: BLACK BART, a 54-year-old stagecoach robber in 1880s California: lean, upright, dignified; a flour sack with two eye holes over his head, a long pale linen duster coat, a black derby hat, a double-barrelled shotgun.\nLayout: full-body front, side and back views on the left; four head close-ups on the right. No text, no labels."
+  },
+  {
+   "id": "G2",
+   "title": "Driver, messenger, detective",
+   "model": "GPT Image 2.6",
+   "size": "16:9 · 2K",
+   "file": "sheet_cast.png",
+   "attach": [],
+   "prompt": "Character reference sheet, flat 2D cartoon illustration in a mid-century modern TV animation style, solid flat colour fills only.\nLine work: THIN near-black outlines drawn by hand, slightly wobbly and uneven, tapering at the ends.\nSkin is ONE flat colour with no shading. Sparse ink texture marks and short hatch strokes on the cheeks.\nProportions: adult anatomy, about seven heads tall, the same for every character in the cast.\nCharacters, standing in one row at the same scale: a stagecoach driver with a bushy brown beard and a red bandana; a shotgun messenger in a grey coat; a detective in a brown bowler hat and a long dark overcoat. No text, no labels."
+  },
+  {
+   "id": "G3",
+   "title": "Stagecoach and strongbox",
+   "model": "GPT Image 2.6",
+   "size": "16:9 · 2K",
+   "file": "prop_stagecoach.png",
+   "attach": [],
+   "prompt": "Prop reference sheet, flat 2D cartoon, thin hand-drawn ink outlines, no shading. A red-and-yellow Concord stagecoach from the 1880s with big spoked wheels, pulled by four brown horses; separately, a small iron-bound green strongbox with a padlock. Plain light background. No text."
+  },
+  {
+   "id": "G4",
+   "title": "Mountain road background",
+   "model": "GPT Image 2.6",
+   "size": "9:16 · 2K",
+   "file": "bg_mountain_road.png",
+   "attach": [],
+   "prompt": "Background painting for a 2D animated film: a dusty dirt road winding around a mountain bend in the Sierra foothills, bright afternoon; a huge round granite boulder on the right, dry golden grass, manzanita bushes, an old tree stump, tall pines. Empty scene with no people. Vertical 9:16."
+  },
+  {
+   "id": "G5",
+   "title": "San Francisco street background",
+   "model": "GPT Image 2.6",
+   "size": "9:16 · 2K",
+   "file": "bg_san_francisco.png",
+   "attach": [],
+   "prompt": "Background painting for a 2D animated film: a street in San Francisco in 1883, overcast morning; a row of narrow wooden shopfronts with awnings, several of them laundries, a wooden sidewalk, gas street lamps. Empty scene with no people. Vertical 9:16."
+  },
+  {
+   "id": "G6",
+   "title": "Thumbnail",
+   "model": "Seedream 5.5",
+   "size": "9:16 · 2K",
+   "file": "thumbnail.png",
+   "attach": [
+    "G1 sheet_bart.png"
+   ],
+   "prompt": "Vertical 9:16 thumbnail poster. An extreme close-up portrait of BLACK BART exactly as on the sheet (image 1), head and shoulders only, politely tipping his derby.\nTitle text in the upper third, two centred lines of heavy capital letters:\nLine 1, smaller, cream white: HE SAID\nLine 2, very large, golden yellow: PLEASE.\nThe title is BEHIND the character: the top of his hat hides the bottom edge of the big word."
+  }
+ ],
+ "preview": {
+  "file": "clay/preview.mp4",
+  "legend": [
+   {
+    "color": "#D9705F",
+    "label": "Black Bart"
+   },
+   {
+    "color": "#4A7FD6",
+    "label": "Driver"
+   },
+   {
+    "color": "#8A5FD0",
+    "label": "Messenger"
+   },
+   {
+    "color": "#2F9E97",
+    "label": "Detective"
+   },
+   {
+    "color": "#D9A520",
+    "label": "Stagecoach"
+   }
+  ]
+ },
+ "video_settings": "Seedance 2.0, fast mode, 720p, 9:16, audio on",
+ "videos": [
+  {
+   "id": "V1",
+   "title": "The stagecoach is stopped",
+   "seconds": 15,
+   "range": "0:00-0:15",
+   "moves": "Drop from above, wheel ride, whip pan, tilt up from the ground, extreme push-in to the eye, whip orbit.",
+   "clay": "clay/clay_v1_ref.mp4",
+   "attach": [
+    "sheet_bart.png",
+    "sheet_cast.png",
+    "prop_stagecoach.png",
+    "bg_mountain_road.png"
+   ],
+   "note": "One character line at 11 seconds: “Please throw down the box.” The video model voices it, so keep audio on.",
+   "out": "video_1.mp4",
+   "prompt": "Vertical 9:16, 15 seconds. Hand-drawn 2D cartoon animation in flat vector style: flat colours and thin hand-drawn ink outlines, exactly the drawing style of the character sheets and the painted background.\n\nHow to use the references:\nThe reference video is only a camera and staging plan. Take two things from it. First, the camera work: the camera path and speed, the framing and shot size of each moment, the lens changes and the timing of every cut. Second, the cast of each shot: one marker is one subject. Draw exactly the subjects that have a marker, in the same number, at the same places in the frame, and nothing that has no marker.\nThe plan carries no information about how anything looks: its grey scenery and coloured stand-in dummies are position markers, and none of their shape, colour, surface or pose appears in the film.\n\nShots (camera and cast exactly as in the plan):\n0-2.4s: drop from above toward the stagecoach galloping along the mountain road.\n2.4-3.4s: the camera rides low beside the spinning front wheel.\n3.7-6.0s: tilt up from the ground as Black Bart steps out from behind the boulder.\n6.0-8.2s: extreme push-in to one eye hole of his flour sack.\n9.9-15s: whip orbit around him. At 11.2 s he says politely: \"Please throw down the box.\"\n\nAudio: natural sounds of the scene. No narrator, no music. No text or subtitles."
+  },
+  {
+   "id": "V2",
+   "title": "Twenty-eight robberies",
+   "seconds": 15,
+   "range": "0:15-0:30",
+   "moves": "Spiral crane-up reveal, snap push-in, truck parallax to the poem, snap zoom on the gunshot, handheld chase.",
+   "clay": "clay/clay_v2_ref.mp4",
+   "attach": [
+    "sheet_bart.png",
+    "sheet_cast.png",
+    "prop_stagecoach.png",
+    "bg_mountain_road.png"
+   ],
+   "note": "No dialogue. The gunshot has to land at 11.8 seconds.",
+   "out": "video_2.mp4",
+   "prompt": "Vertical 9:16, 15 seconds. Hand-drawn 2D cartoon animation in flat vector style: flat colours and thin hand-drawn ink outlines, exactly the drawing style of the character sheets and the painted background.\n\nHow to use the references:\nThe reference video is only a camera and staging plan. Take two things from it. First, the camera work: the camera path and speed, the framing and shot size of each moment, the lens changes and the timing of every cut. Second, the cast of each shot: one marker is one subject. Draw exactly the subjects that have a marker, in the same number, at the same places in the frame, and nothing that has no marker.\nThe plan carries no information about how anything looks: its grey scenery and coloured stand-in dummies are position markers, and none of their shape, colour, surface or pose appears in the film.\n\nShots (camera and cast exactly as in the plan):\n0-3.2s: the camera spirals up around Black Bart on the boulder; one stagecoach passes on the road behind, then a second one.\n3.2-5.9s: snap push-in to a medium close-up, both hands steady on the shotgun.\n6.2-8.6s: truck parallax past the bushes to a poem pinned to the tree stump.\n8.6-12.2s: at 11.8 s the shotgun messenger fires with a bright flash.\n12.2-15s: handheld chase; a soft white handkerchief floats down like a leaf onto a manzanita bush.\n\nAudio: natural sounds of the scene. No narrator, no music. No text or subtitles."
+  },
+  {
+   "id": "V3",
+   "title": "The laundry mark",
+   "seconds": 15,
+   "range": "0:30-0:45",
+   "moves": "Telephoto close shot, extreme push-in to the eye, zoom-blur transition, dolly zoom, low hero orbit, crane-up pull-out.",
+   "clay": "clay/clay_v3_ref.mp4",
+   "attach": [
+    "sheet_bart.png",
+    "sheet_cast.png",
+    "bg_mountain_road.png",
+    "bg_san_francisco.png"
+   ],
+   "note": "No dialogue.",
+   "out": "video_3.mp4",
+   "prompt": "Vertical 9:16, 15 seconds. Hand-drawn 2D cartoon animation in flat vector style: flat colours and thin hand-drawn ink outlines, exactly the drawing style of the character sheets and the painted background.\n\nHow to use the references:\nThe reference video is only a camera and staging plan. Take two things from it. First, the camera work: the camera path and speed, the framing and shot size of each moment, the lens changes and the timing of every cut. Second, the cast of each shot: one marker is one subject. Draw exactly the subjects that have a marker, in the same number, at the same places in the frame, and nothing that has no marker.\nThe plan carries no information about how anything looks: its grey scenery and coloured stand-in dummies are position markers, and none of their shape, colour, surface or pose appears in the film.\n\nShots (camera and cast exactly as in the plan):\n0-4s: a tight telephoto shot of the handkerchief on the bush; the detective plucks it and lifts it to his eye.\n4-5.3s: extreme push-in into his eye.\n5.3-7.9s: zoom-blur into a street of laundries.\n7.9-10.4s: a grey-moustached gentleman with a cane steps out of a door; dolly zoom.\n10.4-15s: low hero orbit as he tips his derby, then a crane-up pull-out.\n\nAudio: natural sounds of the scene. No narrator, no music. No text or subtitles."
+  }
+ ]
+}

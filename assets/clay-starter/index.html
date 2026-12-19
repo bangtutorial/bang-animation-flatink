@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>flatink clay previs - worked example v3 (Grace Darling, 15 s, 3 travelling shots, blocky stand-ins)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1d1d1f; overflow: hidden; font-family: Segoe UI, sans-serif; }
+  #wrap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  canvas { height: 100vh; width: auto; aspect-ratio: 9 / 16; display: block; }
+  #hud { position: absolute; left: 10px; top: 8px; color: #fff; font-size: 13px; line-height: 1.4;
+         background: rgba(0,0,0,.55); padding: 6px 9px; border-radius: 6px; white-space: pre; }
+  .clean #hud { display: none; }
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<div id="hud"></div>
+<script type="module">
+/*
+  flatink clay previs, worked example v3: "Grace Darling", 15 s, 9:16 (720 x 1280), 24 fps.
+  Rendered to a silent MP4, it is the VIDEO REFERENCE for camera moves and staging (see README.md and LEGEND.md).
+  - 3 travelling shots, cuts only between them: A 0-5.7 s (spiral stairs -> table, two-shot), B 5.7-10.9 s (big lamp ->
+    window, William points at the sky), C 10.9-15 s (close-up of Grace through the glass, slow push-in).
+  - Colour-coded: the sets are untextured grey clay; every character or object that has its own reference image has its
+    own colour (Grace coral, William blue, big lamp gold, spiral stairs purple, table & chairs orange-brown, book green,
+    arched window teal). The legend is in LEGEND.md.
+  - Characters are blocky low-poly stand-ins (cube head, box torso and limbs, no hand shapes), so the video model takes only
+    position, facing, camera and timing from them, never body shape, hands or detailed poses.
+  - Faces are two eyes + a mouth only (no brows): they mark gaze direction and expression timing; the head never changes shape.
+  - Motion is smooth and eased at the full frame rate (24 fps) for characters and camera alike.
+  - URL: ?t=3.5 (hold on that second), ?clean=1 (no HUD). Keys: Space = play/pause, Left/Right arrow = one frame back/forward.
+  - Console API: window.clay.setTime(t) then read clay.canvas (frame export); clay.sheet([0.5, 2, 4]) draws a contact sheet;
+    clay.clipReport() runs the interpenetration check over every frame (must return an empty list before export).
+*/
+import * as THREE from './lib/three.module.js';
+
+const W = 720, H = 1280, FPS = 24, DUR = 15;
+const qs = new URLSearchParams(location.search);
+if (qs.get('clean')) document.body.classList.add('clean');
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.getElementById('wrap').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.05, 200);
+
+// ---------------------------------------------------------------- clay materials
+const M = {
+  set: new THREE.MeshStandardMaterial({ color: 0xa9a9a9, roughness: 0.95 }),
+  setDark: new THREE.MeshStandardMaterial({ color: 0x8a8a8a, roughness: 0.95 }),
+  glass: new THREE.MeshStandardMaterial({ color: 0x4d4f55, roughness: 1 }),
+  char: new THREE.MeshStandardMaterial({ color: 0xd9d9d9, roughness: 0.9 }),
+  charDark: new THREE.MeshStandardMaterial({ color: 0xbdbdbd, roughness: 0.9 }),
+  ink: new THREE.MeshStandardMaterial({ color: 0x2a2a2e, roughness: 1 }),
+  sky: new THREE.MeshBasicMaterial({ color: 0x6f737b, side: THREE.BackSide }),
+  // COLOUR CODE: every character/object that has its own reference image gets its own colour (see LEGEND.md)
+  grace: new THREE.MeshStandardMaterial({ color: 0xe07a6a, roughness: 0.85 }),     // GRACE: coral red
+  graceDk: new THREE.MeshStandardMaterial({ color: 0xa94c40, roughness: 0.85 }),
+  will: new THREE.MeshStandardMaterial({ color: 0x5b8fd6, roughness: 0.85 }),      // WILLIAM: blue
+  willDk: new THREE.MeshStandardMaterial({ color: 0x35609f, roughness: 0.85 }),
+  lampBig: new THREE.MeshStandardMaterial({ color: 0xe3c04f, roughness: 0.8 }),     // big brass lamp: gold
+  lampBase: new THREE.MeshStandardMaterial({ color: 0xb08f2c, roughness: 0.8 }),
+  stairs: new THREE.MeshStandardMaterial({ color: 0x9a7bd0, roughness: 0.85 }),     // iron spiral staircase: purple
+  wood: new THREE.MeshStandardMaterial({ color: 0xc88a4e, roughness: 0.85 }),       // wooden table & chairs: orange-brown
+  book: new THREE.MeshStandardMaterial({ color: 0x6fbf73, roughness: 0.85 }),       // open book: green
+  arch: new THREE.MeshStandardMaterial({ color: 0x4fb6b6, roughness: 0.85 }),       // arched window: teal
+  archGlass: new THREE.MeshStandardMaterial({ color: 0x2c6f72, roughness: 1 }),
+  sea: new THREE.MeshStandardMaterial({ color: 0x80858c, roughness: 1 }),
+};
+
+function mesh(geo, mat, parent, x = 0, y = 0, z = 0) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  if (parent) parent.add(m);
+  return m;
+}
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const cyl = (rt, rb, h, s = 24) => new THREE.CylinderGeometry(rt, rb, h, s);
+const sph = (r, s = 24) => new THREE.SphereGeometry(r, s, Math.max(8, s * 0.66 | 0));
+const cap = (r, len) => new THREE.CapsuleGeometry(r, len, 6, 16);
+const group = (parent, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
+
+// ---------------------------------------------------------------- lights (neutral clay)
+const hemi = new THREE.HemisphereLight(0xffffff, 0x5a5a5a, 1.35);
+scene.add(hemi);
+const key = new THREE.DirectionalLight(0xffffff, 1.6);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -4; key.shadow.camera.right = 4; key.shadow.camera.top = 4; key.shadow.camera.bottom = -4;
+key.shadow.camera.near = 0.5; key.shadow.camera.far = 20;
+key.shadow.bias = -0.0008;
+key.shadow.radius = 4;
+scene.add(key, key.target);
+
+// ---------------------------------------------------------------- SET A: living room (round tower)
+const room = group(scene);
+const R = 2.8, WALL_H = 3.3;
+mesh(new THREE.CircleGeometry(R, 64).rotateX(-Math.PI / 2), M.set, room);
+{
+  const wall = mesh(new THREE.CylinderGeometry(R, R, WALL_H, 64, 1, true), new THREE.MeshStandardMaterial({ color: 0xb4b4b4, roughness: 0.95, side: THREE.BackSide }), room, 0, WALL_H / 2, 0);
+  wall.castShadow = false;
+  // ceiling with radial beams
+  mesh(new THREE.CircleGeometry(R, 64).rotateX(Math.PI / 2), M.setDark, room, 0, WALL_H, 0);
+  for (let i = 0; i < 10; i++) {
+    const b = mesh(box(0.12, 0.14, R), M.set, room, 0, WALL_H - 0.08, 0);
+    b.rotation.y = i * Math.PI / 5; b.translateZ(R / 2);
+  }
+}
+const onWall = (theta, y, inset = 0) => new THREE.Vector3((R - inset) * Math.sin(theta), y, -(R - inset) * Math.cos(theta));
+// arched window (back left)
+const WIN_T = -0.78;
+{
+  const g = group(room); const p = onWall(WIN_T, 1.55, 0.02); g.position.copy(p); g.lookAt(0, 1.55, 0);
+  const shape = new THREE.Shape();
+  shape.moveTo(-0.42, -0.6); shape.lineTo(0.42, -0.6); shape.lineTo(0.42, 0.25); shape.absarc(0, 0.25, 0.42, 0, Math.PI, false); shape.lineTo(-0.42, -0.6);
+  mesh(new THREE.ShapeGeometry(shape, 24), M.archGlass, g, 0, 0, 0.01);
+  const frame = M.arch;
+  mesh(box(0.06, 1.25, 0.08), frame, g, 0, 0.0, 0.04);
+  mesh(box(0.84, 0.06, 0.08), frame, g, 0, 0.0, 0.04);
+  mesh(box(1.1, 0.1, 0.28), M.set, g, 0, -0.66, 0.1);          // sill
+  const arch = new THREE.TorusGeometry(0.47, 0.06, 8, 32, Math.PI);
+  mesh(arch, M.arch, g, 0, 0.25, 0.03);
+  mesh(box(0.1, 0.85, 0.1), M.arch, g, -0.47, -0.17, 0.03); mesh(box(0.1, 0.85, 0.1), M.arch, g, 0.47, -0.17, 0.03);
+}
+// wall shelves + telescope, box, coil of rope, lantern
+{
+  const g = group(room); g.position.copy(onWall(0.18, 1.5, 0.02)); g.lookAt(0, 1.5, 0);
+  for (const y of [0, -0.42]) {
+    mesh(box(1.0, 0.05, 0.3), M.set, g, 0, y, 0.15);
+    mesh(box(0.05, 0.18, 0.25), M.set, g, -0.4, y - 0.11, 0.12); mesh(box(0.05, 0.18, 0.25), M.set, g, 0.4, y - 0.11, 0.12);
+  }
+  const tel = mesh(cyl(0.045, 0.06, 0.6), M.setDark, g, -0.12, 0.12, 0.16); tel.rotation.z = Math.PI / 2 + 0.25;
+  mesh(box(0.22, 0.14, 0.16), M.setDark, g, 0.3, 0.1, 0.16);
+  mesh(new THREE.TorusGeometry(0.11, 0.035, 8, 20), M.setDark, g, -0.15, -0.3, 0.16);
+  mesh(cyl(0.05, 0.06, 0.16), M.setDark, g, 0.28, -0.33, 0.16);
+}
+// table, chairs, book, oil lamp, cup, chest
+const TABLE = new THREE.Vector3(-0.65, 0, -1.2);
+{
+  const g = group(room, TABLE.x, 0, TABLE.z);
+  mesh(box(1.4, 0.06, 0.72), M.wood, g, 0, 0.76, 0);
+  for (const [x, z] of [[-0.62, -0.3], [0.62, -0.3], [-0.62, 0.3], [0.62, 0.3]]) mesh(box(0.07, 0.74, 0.07), M.wood, g, x, 0.37, z);
+  const book = group(g, 0.35, 0.795, 0.05);
+  const pL = mesh(box(0.2, 0.025, 0.27), M.book, book, -0.1, 0, 0); pL.rotation.z = 0.1;
+  const pR = mesh(box(0.2, 0.025, 0.27), M.book, book, 0.1, 0, 0); pR.rotation.z = -0.1;
+  mesh(cyl(0.05, 0.065, 0.06), M.setDark, g, -0.45, 0.82, 0.05);
+  mesh(sph(0.07), M.setDark, g, -0.45, 0.93, 0.05);
+  mesh(cyl(0.012, 0.03, 0.1), M.setDark, g, -0.45, 1.03, 0.05);
+  mesh(cyl(0.045, 0.045, 0.09), M.setDark, g, -0.1, 0.83, 0.2);
+  mesh(box(0.7, 0.42, 0.45), M.setDark, room, -2.0, 0.21, -0.35).rotation.y = 0.9;
+}
+function chair(x, z, yaw) {
+  const g = group(room, x, 0, z); g.rotation.y = yaw;
+  mesh(box(0.44, 0.05, 0.42), M.wood, g, 0, 0.46, 0);
+  for (const [a, b] of [[-0.19, -0.18], [0.19, -0.18], [-0.19, 0.18], [0.19, 0.18]]) mesh(box(0.04, 0.46, 0.04), M.wood, g, a, 0.23, b);
+  for (const a of [-0.19, -0.06, 0.06, 0.19]) mesh(box(0.035, 0.5, 0.035), M.wood, g, a, 0.73, -0.19);
+  mesh(box(0.46, 0.06, 0.05), M.wood, g, 0, 0.99, -0.19);
+  return g;
+}
+chair(TABLE.x - 0.33, TABLE.z - 0.62, 0);
+chair(TABLE.x + 0.33, TABLE.z - 0.62, 0);
+// iron spiral staircase
+const POLE = new THREE.Vector3(1.45, 0, -1.4), STEP_H = 0.2, STEP_A = 0.42, A0 = -2.2;
+const stepAngle = (i) => A0 + i * STEP_A;
+{
+  mesh(cyl(0.06, 0.06, WALL_H), M.stairs, room, POLE.x, WALL_H / 2, POLE.z);
+  for (let i = 0; i < 16; i++) {
+    const a = stepAngle(i);
+    const s = mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.04, 12, 1, false, 0, STEP_A * 0.95), M.stairs, room, POLE.x, STEP_H * (i + 1), POLE.z);
+    s.rotation.y = a;
+  }
+  const pts = [];
+  const RAIL_U0 = 1.5;                            // rail starts at the 2nd step: the exit path at the bottom stays clear
+  for (let k = 0; k <= 120; k++) {
+    const u = RAIL_U0 + k / 120 * (15.5 - RAIL_U0), a = stepAngle(u) + STEP_A / 2;
+    pts.push(new THREE.Vector3(POLE.x + 0.84 * Math.sin(a), STEP_H * (u + 1) + 0.85, POLE.z + 0.84 * Math.cos(a)));
+  }
+  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 200, 0.018, 6), M.stairs, room);
+  for (let i = 2; i < 16; i += 2) {
+    const a = stepAngle(i) + STEP_A / 2;
+    mesh(cyl(0.012, 0.012, 0.85, 6), M.stairs, room, POLE.x + 0.84 * Math.sin(a), STEP_H * (i + 1) + 0.43, POLE.z + 0.84 * Math.cos(a));
+  }
+}
+const stepPos = (u, r = 0.5) => {         // point in the middle of step u (fractions allowed)
+  const a = stepAngle(u) + STEP_A / 2;
+  return new THREE.Vector3(POLE.x + r * Math.sin(a), STEP_H * (u + 1) + 0.02, POLE.z + r * Math.cos(a));
+};
+
+// ---------------------------------------------------------------- SET B: lamp room
+const lamp = group(scene);
+const LR = 2.4;
+mesh(new THREE.CircleGeometry(LR + 0.3, 64).rotateX(-Math.PI / 2), M.set, lamp);
+{
+  mesh(new THREE.CylinderGeometry(LR, LR, 0.8, 64, 1, true), new THREE.MeshStandardMaterial({ color: 0xa4a4a4, roughness: 0.95, side: THREE.DoubleSide }), lamp, 0, 0.4, 0);
+  for (let i = 0; i < 18; i++) {
+    const a = i / 18 * Math.PI * 2;
+    mesh(box(0.08, 2.4, 0.08), M.setDark, lamp, LR * Math.sin(a), 2.0, LR * Math.cos(a)).rotation.y = a;
+  }
+  for (const y of [0.8, 2.0, 3.2]) mesh(new THREE.TorusGeometry(LR, 0.04, 6, 64).rotateX(Math.PI / 2), M.setDark, lamp, 0, y, 0);
+  const dome = mesh(new THREE.ConeGeometry(LR + 0.1, 1.1, 48, 1, true), new THREE.MeshStandardMaterial({ color: 0x8f8f8f, roughness: 1, side: THREE.DoubleSide }), lamp, 0, 3.75, 0);
+  dome.castShadow = false;
+  // inner railing
+  mesh(new THREE.TorusGeometry(LR - 0.25, 0.025, 6, 64).rotateX(Math.PI / 2), M.setDark, lamp, 0, 1.05, 0);
+  for (let i = 0; i < 24; i++) {
+    const a = i / 24 * Math.PI * 2;
+    mesh(cyl(0.015, 0.015, 1.05, 6), M.setDark, lamp, (LR - 0.25) * Math.sin(a), 0.52, (LR - 0.25) * Math.cos(a));
+  }
+  // big lamp: base + barrel-shaped lantern + rings
+  mesh(cyl(0.38, 0.55, 0.95, 32), M.lampBase, lamp, 0, 0.475, 0);
+  const prof = [];
+  for (let k = 0; k <= 20; k++) { const v = k / 20; prof.push(new THREE.Vector2(0.18 + 0.38 * Math.sin(Math.PI * Math.min(1, v * 1.08)), v * 1.5)); }
+  mesh(new THREE.LatheGeometry(prof, 40), M.lampBig, lamp, 0, 0.95, 0);
+  for (let k = 1; k < 6; k++) mesh(new THREE.TorusGeometry(0.18 + 0.38 * Math.sin(Math.PI * k / 6 * 1.08) + 0.01, 0.02, 6, 40).rotateX(Math.PI / 2), M.lampBase, lamp, 0, 0.95 + 1.5 * k / 6, 0);
+  mesh(cyl(0.05, 0.12, 0.3), M.lampBase, lamp, 0, 2.6, 0);
+}
+// sky & sea outside the lamp room
+const outside = group(lamp);
+mesh(new THREE.SphereGeometry(60, 32, 16), M.sky, outside).castShadow = false;
+{
+  const sea = mesh(new THREE.CircleGeometry(60, 48).rotateX(-Math.PI / 2), M.sea, outside, 0, -6, 0);
+  sea.castShadow = false;
+  for (let i = 0; i < 7; i++) {           // cloud banks (dark)
+    const c = mesh(new THREE.SphereGeometry(4 + (i % 3), 16, 10), new THREE.MeshStandardMaterial({ color: 0x5f636a, roughness: 1 }), outside,
+      Math.sin(i * 0.9 + 0.5) * 22, 9 + (i % 2) * 3, 18 + Math.cos(i * 1.3) * 6);
+    c.scale.set(1.8, 0.7, 1); c.castShadow = false;
+  }
+}
+
+// ---------------------------------------------------------------- MANNEQUINS
+class Mannequin {
+  // v3: BLOCKY low-poly mannequins (built like a Roblox / Minecraft avatar). Deliberately not human-like: the video model
+  // may only take position, facing, camera moves & timing from the clay, never body shape, hands or detailed poses.
+  constructor(kind) {
+    this.kind = kind;
+    const G = kind === 'grace';
+    const mat = G ? M.grace : M.will, mat2 = G ? M.graceDk : M.willDk;
+    this.root = new THREE.Group(); scene.add(this.root);
+    this.hipH = G ? 0.86 : 0.95;
+    this.hips = group(this.root, 0, this.hipH, 0);
+    this.spine = group(this.hips);
+    const shY = G ? 0.46 : 0.56, shX = G ? 0.19 : 0.27;
+    if (G) {
+      mesh(box(0.3, 0.5, 0.2), mat, this.spine, 0, 0.24, 0);                       // torso
+      mesh(box(0.4, 0.12, 0.26), mat2, this.spine, 0, 0.42, 0.01);                // shawl (box)
+      const sk = new THREE.CylinderGeometry(0.19, 0.36, this.hipH - 0.06, 4);      // skirt: 4-sided frustum
+      sk.rotateY(Math.PI / 4);
+      this.skirt = mesh(sk, mat, this.hips, 0, -(this.hipH - 0.06) / 2 + 0.03, 0);
+    } else {
+      mesh(box(0.48, 0.62, 0.3), mat, this.spine, 0, 0.3, 0);                     // coat
+      mesh(box(0.5, 0.3, 0.32), mat, this.hips, 0, -0.08, 0);                      // coat tails
+    }
+    this.neck = group(this.spine, 0, shY + 0.04, 0);
+    const hs = G ? 0.24 : 0.27;                                                    // edge length of the cube head
+    this.hr = hs / 2; this.hd = hs * 0.95;
+    this.head = group(this.neck, 0, 0.1 + this.hr, 0);
+    mesh(box(0.09, 0.1 + this.hr + 0.04, 0.09), mat, this.neck, 0, (0.1 + this.hr) / 2 - 0.01, 0);
+    mesh(box(hs, hs * 1.05, this.hd), mat, this.head);
+    this.faceZ = this.hd / 2 + (G ? 0.004 : 0.07);                                 // William: face sits in front of the beard
+    this.eyes = [];
+    for (const s of [-1, 1]) {
+      const e = mesh(box(0.032, 0.04, 0.012), M.ink, this.head);
+      e.userData.dx = s * 0.4; e.userData.dy = 0.12;
+      this.placeOnHead(e, e.userData.dx, e.userData.dy);
+      this.eyes.push(e);
+    }
+    const my = -this.hr * 0.5;
+    this.mouthO = mesh(box(0.045, 0.035, 0.012), M.ink, this.head, 0, my, this.faceZ + (G ? 0 : 0.002));
+    this.mouthS = mesh(box(0.07, 0.012, 0.012), M.ink, this.head, 0, my, this.faceZ + (G ? 0 : 0.002));
+    if (G) {
+      mesh(box(hs * 1.08, hs * 0.42, hs * 1.06), mat2, this.head, 0, hs * 0.38, -0.012);   // hair (box)
+      mesh(box(0.11, 0.11, 0.1), mat2, this.head, 0, 0.0, -this.hd / 2 - 0.05);           // bun (cube)
+      for (const s of [-1, 1]) mesh(box(0.03, 0.12, 0.03), mat2, this.head, s * hs * 0.52, -hs * 0.12, 0.03);
+    } else {
+      mesh(box(hs * 0.92, hs * 0.5, 0.07), mat2, this.head, 0, -hs * 0.32, this.hd / 2 + 0.03);  // beard (box)
+      mesh(box(hs * 1.12, 0.08, hs * 1.1), mat2, this.head, 0, hs * 0.58, -0.01);             // cap
+      mesh(box(0.2, 0.018, 0.1), mat2, this.head, 0, hs * 0.53, this.hd / 2 + 0.04);          // cap peak
+    }
+    // arms: two boxes each; the hand is the end of the forearm box (no hand shape)
+    const up = G ? 0.25 : 0.29, lo = G ? 0.23 : 0.27, aw = G ? 0.08 : 0.11;
+    this.arms = {};
+    for (const [n, s] of [['L', 1], ['R', -1]]) {
+      const sh = group(this.spine, s * shX, shY, 0);
+      mesh(box(aw, up, aw), mat, sh, 0, -up / 2, 0);
+      const el = group(sh, 0, -up, 0);
+      mesh(box(aw * 0.9, lo + 0.06, aw * 0.9), mat, el, 0, -(lo + 0.06) / 2, 0);
+      const hd = group(el, 0, -lo, 0);
+      this.arms[n] = { sh, el, hd };
+    }
+    // legs: boxes
+    const th = G ? 0.42 : 0.46, sn = G ? 0.42 : 0.45, lw = G ? 0.1 : 0.15;
+    this.legs = {};
+    for (const [n, s] of [['L', 1], ['R', -1]]) {
+      const hp = group(this.hips, s * (G ? 0.08 : 0.11), 0, 0);
+      if (!G) mesh(box(lw, th, lw), mat2, hp, 0, -th / 2, 0);
+      const kn = group(hp, 0, -th, 0);
+      if (!G) mesh(box(lw * 0.9, sn, lw * 0.9), mat2, kn, 0, -sn / 2, 0);
+      const ft = group(kn, 0, -sn, 0);
+      mesh(box(G ? 0.09 : 0.13, 0.07, G ? 0.18 : 0.24), mat2, ft, 0, -0.01, 0.04);
+      this.legs[n] = { hp, kn, ft };
+    }
+    this.thigh = th; this.shin = sn;
+  }
+  // eyes on the front face of the cube head
+  placeOnHead(o, dx, dy) {
+    o.position.set(dx * this.hr, dy * this.hr, this.faceZ);
+    o.quaternion.identity();
+  }
+  // p: {x,y,z,yaw, lean, twist, side, bob, hy (head yaw), hp (head pitch), ht (head tilt), arms:{L:[pitch,roll,elbow],R:..},
+  //     legs:{L:[hip,knee]}, sit, skirtSwing, gaze:[x,y], lid (0..1 eyes narrowing), mouth:'smile'|'frown'|'O'|'closed', open}
+  pose(p) {
+    this.root.position.set(p.x, p.y || 0, p.z);
+    this.root.rotation.y = p.yaw || 0;
+    this.hips.position.y = this.hipH + (p.bob || 0) - (p.sit ? this.hipH - 0.575 : 0);
+    this.spine.rotation.set(p.lean || 0, p.twist || 0, p.side || 0);
+    this.neck.rotation.set((p.hp || 0) * 0.3, (p.hy || 0) * 0.3, 0);
+    this.head.rotation.set((p.hp || 0) * 0.7, (p.hy || 0) * 0.7, p.ht || 0);
+    const arms = p.arms || {};
+    for (const n of ['L', 'R']) {
+      const s = n === 'L' ? 1 : -1;
+      const [pitch, roll, elbow] = arms[n] || [0.05, 0.12, -0.15];
+      const a = this.arms[n];
+      a.sh.rotation.set(pitch, 0, s * roll);
+      a.el.rotation.set(elbow, 0, 0);
+    }
+    const legs = p.legs || {};
+    for (const n of ['L', 'R']) {
+      let [hip, knee] = legs[n] || [0, 0];
+      if (p.sit) { hip = -1.5; knee = 1.5; }
+      const l = this.legs[n];
+      l.hp.rotation.set(hip, 0, 0); l.kn.rotation.set(knee, 0, 0); l.ft.rotation.set(-hip - knee, 0, 0);
+    }
+    if (this.skirt) {                         // skirt hangs straight down; when seated it shortens and juts forward
+      this.skirt.visible = true;
+      this.skirt.scale.set(1, p.sit ? 0.55 : 1, p.sit ? 1.5 : 1);
+      this.skirt.position.set(0, p.sit ? -0.13 : -(this.hipH - 0.06) / 2 + 0.03, p.sit ? 0.17 : 0);
+      this.skirt.rotation.x = p.sit ? -1.15 : (p.skirtSwing || 0);
+    }
+    const [gx, gy] = p.gaze || [0, 0];
+    const lid = p.lid || 0;
+    this.eyes.forEach((e) => {
+      this.placeOnHead(e, e.userData.dx + gx * 0.09, e.userData.dy + gy * 0.08);
+      e.scale.set(1, 1.35 * (1 - lid * 0.75), 0.6);
+    });
+    const m = p.mouth || 'closed';
+    this.mouthO.visible = m === 'O';
+    this.mouthO.scale.y = 0.6 + 0.9 * (p.open ?? 1);
+    this.mouthS.visible = m === 'smile' || m === 'frown' || m === 'closed';
+    this.mouthS.rotation.z = m === 'frown' ? 0 : Math.PI;
+    this.mouthS.scale.set(m === 'closed' ? 0.8 : 1, m === 'closed' ? 0.35 : 1, 1);
+  }
+}
+const grace = new Mannequin('grace');
+const will = new Mannequin('william');
+
+// ---------------------------------------------------------------- time helpers
+const lerp = (a, b, u) => a + (b - a) * u;
+const clamp01 = (u) => Math.max(0, Math.min(1, u));
+const ease = (u) => u * u * (3 - 2 * u);
+// snap: value a until t0, then moves to b within 'frames' frames (no anticipation/follow-through; unused since v2)
+const snap = (t, t0, a, b, frames = 2) => lerp(a, b, clamp01((t - t0) / (frames / FPS)));
+const on2 = (t) => Math.floor(t * 12 + 1e-6) / 12;
+const yawTo = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const orbit = (c, r, ang, h) => V(c.x + r * Math.sin(ang), c.y + h, c.z + r * Math.cos(ang));
+
+// ---------------------------------------------------------------- 3 LONG SHOTS (v2: smooth motion + travelling camera)
+// VO v2: "Grace Darling grew up inside a lighthouse. | Her father taught her everything. | How to trim the lamp, how to read
+// the sky. | And when a storm came, | Grace was always watching."
+// Pattern: each scene holds for a long time, the camera keeps travelling between the characters (one-shot), cuts only between scenes.
+const tr = (t, t0, dur, a, b) => lerp(a, b, ease(clamp01((t - t0) / dur)));      // smooth eased transition (not a snap)
+const angLerp = (a, b, s) => { const d = ((b - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return a + d * s; };
+const trAng = (t, t0, dur, a, b) => angLerp(a, b, ease(clamp01((t - t0) / dur)));
+const mix = (a, b, s) => a.map((v, i) => lerp(v, b[i], s));
+const easeIO = (u) => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+
+// camera path: keys {t, pos, tgt} joined by a Catmull-Rom spline; the shot time is eased at the start & end
+function camPath(keys, t, fov = 40) {
+  const P = new THREE.CatmullRomCurve3(keys.map((k) => V(...k.pos)), false, 'centripetal');
+  const T = new THREE.CatmullRomCurve3(keys.map((k) => V(...k.tgt)), false, 'centripetal');
+  const t0 = keys[0].t, t1 = keys[keys.length - 1].t;
+  const te = t0 + (t1 - t0) * easeIO(clamp01((t - t0) / (t1 - t0)));
+  let i = 0;
+  while (i < keys.length - 2 && te > keys[i + 1].t) i++;
+  const s = clamp01((te - keys[i].t) / (keys[i + 1].t - keys[i].t));
+  const u = (i + s) / (keys.length - 1);
+  return { pos: P.getPoint(u), tgt: T.getPoint(u), fov };
+}
+
+const GR_STOP = V(0.35, 0, -1.95);                 // Grace stops beside William's chair (clear of the stairs & table)
+const A_STAIR = 2.4, A_WALK = 4.4;                 // seconds: end of the stairs, end of the walk
+const STAIR_R = 0.45;                              // walk on the inner part of the steps (rail at radius 0.84)
+const GR_OUT = (() => { const a = stepAngle(-1) + STEP_A / 2; return V(POLE.x + 1.2 * Math.sin(a), 0, POLE.z + 1.2 * Math.cos(a)); })();
+const GR_PATH = new THREE.CatmullRomCurve3([stepPos(-1, STAIR_R).setY(0), GR_OUT, GR_STOP], false, 'centripetal');
+const gracePathU = (t) => ease(clamp01((t - A_STAIR) / (A_WALK - A_STAIR)));
+const graceWalkYaw = (t) => { const d = GR_PATH.getTangent(Math.min(0.999, gracePathU(t))); return Math.atan2(d.x, d.z); };
+function gracePosA(t) {                            // Grace's foot position in shot A
+  if (t < A_STAIR) return stepPos(lerp(5, -1, t / A_STAIR), STAIR_R);
+  return GR_PATH.getPoint(ease(clamp01((t - A_STAIR) / (A_WALK - A_STAIR)))).setY(0);
+}
+const WILL_SEAT = V(TABLE.x + 0.33, 0, TABLE.z - 0.62);
+
+const SHOTS = [
+  { id: 'A one-shot: stairs -> table', a: 0, b: 5.7, set: 'room',
+    note: 'the camera follows Grace down the spiral stairs, skims the table edge (foreground), ends on a two-shot with William',
+    chars(t) {
+      let p, yaw, ph = 0, walk = true, hp = 0.25;
+      p = gracePosA(t);
+      if (t < A_STAIR) {                               // walks down the stairs at a steady pace
+        const u = lerp(5, -1, t / A_STAIR);
+        yaw = yawTo(p, stepPos(u - 0.4, STAIR_R)); ph = u * Math.PI;
+      } else if (t < A_WALK) {                         // steps off the stairs, walks to the side of the chair
+        yaw = graceWalkYaw(t); ph = (t - A_STAIR) / 0.42 * Math.PI;
+        hp = tr(t, A_STAIR, 0.6, 0.25, 0.05);
+      } else {                                         // stops, her body turns toward her father
+        walk = false; hp = 0.05;
+        yaw = trAng(t, A_WALK, 0.6, graceWalkYaw(A_WALK), yawTo(GR_STOP, WILL_SEAT));
+      }
+      const sw = walk ? Math.sin(ph) : 0;
+      grace.pose({ x: p.x, y: p.y, z: p.z, yaw, hp, bob: walk ? -Math.abs(Math.sin(ph)) * 0.03 : 0,
+        legs: walk ? { L: [-0.3 * sw, 0.45 * Math.max(0, sw)], R: [0.3 * sw, 0.45 * Math.max(0, -sw)] } : {},
+        arms: { L: [0.12 * sw + 0.05, 0.2, -0.25], R: [-0.12 * sw + 0.05, 0.2, -0.25] }, skirtSwing: 0.05 * sw,
+        gaze: [0, t < A_STAIR ? -0.5 : 0], mouth: t > 4.9 ? 'smile' : 'closed' });
+      // William reads, then turns his head smoothly to Grace and smiles
+      will.pose({ x: WILL_SEAT.x, z: WILL_SEAT.z, yaw: 0, sit: true, lean: 0.12,
+        hp: tr(t, 3.6, 0.6, 0.35, 0.0), hy: tr(t, 3.6, 0.7, -0.1, 0.85),
+        arms: { R: [-1.05, 0.05, -0.35], L: [-0.55, 0.1, -1.2] }, gaze: [tr(t, 3.6, 0.5, 0, 0.8), tr(t, 3.6, 0.5, -0.5, 0)],
+        mouth: t > 4.3 ? 'smile' : 'closed' });
+    },
+    cam(t) {
+      // 0-2.4 s: ~45 degree orbit following Grace down the stairs; then the camera drops low and skims the table edge
+      // (the table becomes the foreground) and settles on a two-shot of William seated + Grace standing.
+      const chest = (tt) => gracePosA(tt).add(V(0, 1.15, 0));
+      const orbitPos = (tt) => orbit(chest(tt), 2.5, lerp(-1.45, -0.7, clamp01(tt / A_STAIR)), 0.2);
+      if (t <= A_STAIR) return { pos: orbitPos(t), tgt: chest(t), fov: 40 };
+      const keys = [
+        { t: A_STAIR, pos: orbitPos(A_STAIR).toArray(), tgt: chest(A_STAIR).toArray() },
+        { t: 3.6, pos: [-0.6, 1.0, -0.45], tgt: chest(3.6).toArray() },      // low in front of the table (foreground)
+        { t: 4.6, pos: [-0.2, 1.05, -0.4], tgt: [0.05, 1.05, -1.7] },       // skimming the table edge
+        { t: 5.7, pos: [0.1, 1.45, 0.95], tgt: [0.03, 1.05, -1.7] },        // rises & pulls back: two-shot
+      ];
+      const P = new THREE.CatmullRomCurve3(keys.map((k) => V(...k.pos)), false, 'centripetal');
+      let i = 0; while (i < keys.length - 2 && t > keys[i + 1].t) i++;
+      const u = (i + clamp01((t - keys[i].t) / (keys[i + 1].t - keys[i].t))) / (keys.length - 1);
+      const sI = clamp01((t - keys[i].t) / (keys[i + 1].t - keys[i].t));
+      const tgt = V(...keys[i].tgt).lerp(V(...keys[i + 1].tgt), ease(sI));
+      return { pos: P.getPoint(u), tgt, fov: 40 };
+    } },
+  { id: 'B one-shot: lamp -> window', a: 5.7, b: 10.9, set: 'lamp',
+    note: 'starts close on the hands of William at the lamp, pulls back to reveal Grace, swings around the lamp, ends at the window as William points at the sky',
+    chars(t) {
+      const wp = V(0.0, 0, 1.12), gp = V(0.82, 0, 0.74);
+      const turn = clamp01((t - 1.2) / 0.35);          // arms come down first (~6.9 s)
+      const snip = 0.06 * Math.sin(t * 9) * (1 - turn);
+      const point = tr(t, 2.15, 0.55, 0, 1);           // then points at the sky (~7.85 s)
+      // turns away from Grace (via his left side, so his arms never sweep toward her)
+      will.pose({ x: wp.x, z: wp.z, yaw: tr(t, 1.45, 0.7, Math.PI, 0.25 + 2 * Math.PI), lean: tr(t, 1.45, 0.5, 0.08, 0.0),
+        hp: lerp(tr(t, 1.45, 0.5, 0.12, 0), -0.45, point),
+        arms: { R: mix([-0.95, 0.1, -1.0 + snip], [0.05, 0.12, -0.2], ease(turn)),
+                L: mix(mix([-0.85, 0.25, -1.1], [0.05, 0.12, -0.2], ease(turn)), [-2.5, 0.35, -0.1], point) },   // points at the sky with the left arm (on Grace's side, so it stays inside the frame)
+        gaze: [0, lerp(-0.3, 0.8, point)], mouth: point > 0.5 ? 'O' : 'closed', open: 0.5 });
+      const look = tr(t, 2.2, 0.6, 0, 1);              // Grace turns too & looks up at the sky (~7.9 s)
+      grace.pose({ x: gp.x, z: gp.z, yaw: trAng(t, 2.0, 0.8, yawTo(gp, V(-0.1, 0, 1.0)), yawTo(gp, V(0.3, 0, 2.4))),
+        lean: tr(t, 0.3, 0.6, 0, 0.18) * (1 - look), hp: lerp(0.1, -0.6, look), hy: lerp(-0.35, 0, look),
+        gaze: [lerp(-0.6, 0, look), lerp(-0.2, 0.9, look)], arms: { L: [0.05, 0.12, -0.55], R: [0.05, 0.12, -0.55] },
+        mouth: 'closed' });
+    },
+    cam(t) {
+      const T0 = 0;                                    // cam() receives the time local to the shot
+      return camPath([
+        { t: T0 + 0.0, pos: [-0.95, 1.55, 0.35], tgt: [0.1, 1.45, 0.75] },  // close: William's hands at the lantern
+        { t: T0 + 1.2, pos: [-1.6, 1.65, 0.6], tgt: [0.25, 1.5, 0.95] },    // pulls back, Grace comes into view
+        { t: T0 + 2.4, pos: [-1.55, 1.75, 1.6], tgt: [0.2, 1.6, 1.0] },     // swings left, the lamp passes through the foreground
+        { t: T0 + 3.8, pos: [-0.6, 1.7, 2.3], tgt: [0.2, 1.65, 1.0] },      // slips out through a gap in the glass (-15 degree angle)
+        { t: T0 + 5.2, pos: [0.42, 1.7, 4.15], tgt: [0.45, 1.6, 0.9] },      // outside the glass: both look up at the sky
+      ], t);
+    } },
+  { id: 'C close-up: Grace at the glass', a: 10.9, b: 15.0, set: 'lamp',
+    note: 'from outside the glass, slow push-in with a slight drift; Grace slowly narrows her eyes',
+    chars(t) {
+      grace.root.visible = true; will.root.visible = false;
+      const A = 10 * Math.PI / 180, gp = V(1.95 * Math.sin(A), 0, 1.95 * Math.cos(A));
+      const n = tr(t, 0.8, 0.7, 0, 1);
+      grace.pose({ x: gp.x, z: gp.z, yaw: A + tr(t, 0, 4.1, 0.12, -0.05), lid: lerp(0, 0.55, n), mouth: 'closed',
+        gaze: [0.15, 0], hp: tr(t, 0, 4.1, 0.05, -0.05), arms: { L: [0.05, 0.1, -0.4], R: [0.05, 0.1, -0.4] } });
+    },
+    cam(t) {
+      const A = 10 * Math.PI / 180, head = V(1.95 * Math.sin(A), 1.47, 1.95 * Math.cos(A));
+      const T0 = 0;                                    // time local to the shot
+      const a = A + lerp(-0.03, 0.03, ease(clamp01((t - T0) / 4.1)));
+      const r = lerp(3.35, 2.95, ease(clamp01((t - T0) / 4.1)));
+      return { pos: V(r * Math.sin(a), 1.5, r * Math.cos(a)), tgt: head.clone().add(V(0, -0.1, 0)), fov: 40 };
+    } },
+];
+
+// ---------------------------------------------------------------- render time t
+const hud = document.getElementById('hud');
+function setTime(t) {
+  t = Math.max(0, Math.min(DUR - 1e-4, t));
+  const s = SHOTS.find((x) => t >= x.a && t < x.b) || SHOTS[SHOTS.length - 1];
+  const lt = t - s.a;
+  room.visible = s.set === 'room';
+  lamp.visible = s.set === 'lamp';
+  grace.root.visible = true; will.root.visible = true;
+  s.chars(Math.max(0, lt));            // v2: characters move smoothly on every frame (not on 2s)
+  const c = s.cam(lt);
+  camera.position.copy(c.pos); camera.lookAt(c.tgt);
+  camera.fov = c.fov; camera.updateProjectionMatrix();
+  // key light follows the set (soft shadows, from the front and above)
+  const k = s.set === 'room' ? V(1.8, 4.2, 2.2) : V(-1.2, 4.5, -0.8);
+  key.position.copy(k); key.target.position.set(0, 0.8, 0);
+  scene.background = new THREE.Color(s.set === 'room' ? 0x777777 : 0x6f737b);
+  renderer.render(scene, camera);
+  hud.textContent = `${s.id}  (${s.a.toFixed(1)}-${s.b.toFixed(1)} s)\n${s.note}\nt = ${t.toFixed(2)} s  frame ${Math.round(t * FPS) + 1}/${DUR * FPS}`;
+}
+
+let playing = !qs.get('t'), t0 = performance.now(), cur = parseFloat(qs.get('t') || '0');
+function loop() {
+  if (playing) { cur = ((performance.now() - t0) / 1000) % DUR; setTime(cur); }
+  requestAnimationFrame(loop);
+}
+setTime(cur);
+loop();
+addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { playing = !playing; t0 = performance.now() - cur * 1000; }
+  if (e.code === 'ArrowRight') { playing = false; cur = Math.min(DUR, cur + 1 / FPS); setTime(cur); }
+  if (e.code === 'ArrowLeft') { playing = false; cur = Math.max(0, cur - 1 / FPS); setTime(cur); }
+});
+// ---------------------------------------------------------------- CLIP CHECK (the clay must be clean: video models copy clay mistakes)
+// Surface points of each character are tested against: the big lamp (lathe profile), the wooden table & chairs, the other character's body, the walls.
+function lampRadius(y) {
+  if (y < 0) return 0;
+  if (y <= 0.95) return 0.55 - 0.17 * (y / 0.95);
+  if (y <= 2.45) { const v = (y - 0.95) / 1.5; return 0.18 + 0.38 * Math.sin(Math.PI * Math.min(1, v * 1.08)); }
+  if (y <= 2.75) return 0.12;
+  return 0;
+}
+const _p = new THREE.Vector3(), _l = new THREE.Vector3(), _inv = new THREE.Matrix4();
+function insideDepth(mesh, wp) {          // depth of world point wp inside the primitive of mesh (<=0 = outside)
+  _inv.copy(mesh.matrixWorld).invert();
+  _l.copy(wp).applyMatrix4(_inv);
+  const g = mesh.geometry, q = g.parameters || {}, t = g.type;
+  if (t === 'SphereGeometry') return q.radius - _l.length();
+  if (t === 'CapsuleGeometry') { const h = (q.length ?? q.height) / 2; const y = Math.max(-h, Math.min(h, _l.y)); return q.radius - Math.hypot(_l.x, _l.y - y, _l.z); }
+  if (t === 'CylinderGeometry') { if (Math.abs(_l.y) > q.height / 2) return -1; const r = q.radiusBottom + (q.radiusTop - q.radiusBottom) * (_l.y / q.height + 0.5); return r - Math.hypot(_l.x, _l.z); }
+  if (t === 'BoxGeometry') return Math.min(q.width / 2 - Math.abs(_l.x), q.height / 2 - Math.abs(_l.y), q.depth / 2 - Math.abs(_l.z));
+  return -1;
+}
+function surfacePts(m, step) {
+  const pts = [];
+  m.root.traverse((o) => {
+    if (!o.isMesh || o.material === M.ink) return;
+    const pos = o.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i += step) pts.push(new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld));
+  });
+  return pts;
+}
+function bodyMeshes(m) { const a = []; m.root.traverse((o) => { if (o.isMesh && o.material !== M.ink && o.geometry.type !== 'ConeGeometry') a.push(o); }); return a; }
+const woodMeshes = []; room.traverse((o) => { if (o.isMesh && o.material === M.wood) woodMeshes.push(o); });
+// sample points on the stair rail (helical handrail + posts) and the centre pole: tested for being INSIDE a character's body
+const RAIL_PTS = [];
+for (let u = 1.5; u <= 15.5; u += 0.03) {
+  const ang = stepAngle(u) + STEP_A / 2;
+  RAIL_PTS.push(V(POLE.x + 0.84 * Math.sin(ang), STEP_H * (u + 1) + 0.85, POLE.z + 0.84 * Math.cos(ang)));
+}
+for (let i = 2; i < 16; i += 2) {
+  const ang = stepAngle(i) + STEP_A / 2;
+  for (let h = 0; h <= 0.85; h += 0.03) RAIL_PTS.push(V(POLE.x + 0.84 * Math.sin(ang), STEP_H * (i + 1) + h, POLE.z + 0.84 * Math.cos(ang)));
+}
+for (let h = 0; h <= WALL_H; h += 0.03) RAIL_PTS.push(V(POLE.x + 0.06, h, POLE.z), V(POLE.x - 0.06, h, POLE.z), V(POLE.x, h, POLE.z + 0.06), V(POLE.x, h, POLE.z - 0.06));
+function clipFrame(t, tol = 0.012) {
+  setTime(t);
+  scene.updateMatrixWorld(true);
+  const s = SHOTS.find((x) => t >= x.a && t < x.b) || SHOTS[SHOTS.length - 1];
+  const hits = [];
+  const cast = [['Grace', grace, will], ['William', will, grace]];
+  for (const [name, m, other] of cast) {
+    if (!m.root.visible) continue;
+    const pts = surfacePts(m, 2);
+    const worst = {};
+    const note = (k, d) => { if (d > tol && d > (worst[k] || 0)) worst[k] = d; };
+    const others = other.root.visible ? bodyMeshes(other) : [];
+    for (const p of pts) {
+      if (s.set === 'lamp') {
+        note('lamp', lampRadius(p.y) - Math.hypot(p.x, p.z));
+        note('glass wall', Math.hypot(p.x, p.z) - (LR - 0.02));
+      } else {
+        for (const w of woodMeshes) note('table/chair', insideDepth(w, p));
+        note('wall', Math.hypot(p.x, p.z) - (R - 0.02));
+      }
+      for (const o of others) note(other === will ? 'William' : 'Grace', insideDepth(o, p));
+    }
+    if (s.set === 'room') {                         // does the stair rail or the pole pierce the body?
+      const body = bodyMeshes(m);
+      for (const rp of RAIL_PTS) for (const o of body) note('stair rail', insideDepth(o, rp));
+    }
+    for (const [k, d] of Object.entries(worst)) hits.push({ who: name, into: k, mm: Math.round(d * 1000) });
+  }
+  return { t, shot: s.id, hits };
+}
+function clipReport() {
+  const per = {};
+  for (let i = 0; i < DUR * FPS; i++) {
+    const r = clipFrame(i / FPS);
+    for (const h of r.hits) {
+      const k = `${r.shot} | ${h.who} -> ${h.into}`;
+      const e = per[k] || (per[k] = { frames: 0, maxMm: 0, first: r.t });
+      e.frames++; e.maxMm = Math.max(e.maxMm, h.mm);
+    }
+  }
+  return Object.entries(per).map(([k, e]) => `${k}: ${e.frames} frames, deepest ${e.maxMm} mm (from ${e.first.toFixed(2)} s)`);
+}
+
+// contact sheet: clay.sheet([t1, t2, ...]) draws thumbnails over the page (remove with clay.sheet([]))
+function sheet(times, cols = 5) {
+  let o = document.getElementById('sheet');
+  if (!times.length) { o?.remove(); return; }
+  if (!o) { o = document.createElement('canvas'); o.id = 'sheet'; o.style.cssText = 'position:fixed;left:0;top:0;z-index:99;background:#000'; document.body.appendChild(o); }
+  const tw = Math.floor(innerWidth / cols), th = Math.round(tw * H / W);
+  o.width = tw * cols; o.height = th * Math.ceil(times.length / cols); o.style.width = o.width + 'px'; o.style.height = o.height + 'px';
+  const g = o.getContext('2d');
+  times.forEach((t, i) => { setTime(t); g.drawImage(renderer.domElement, (i % cols) * tw, Math.floor(i / cols) * th, tw, th);
+    g.fillStyle = '#ff0'; g.font = 'bold 13px sans-serif'; g.fillText(t.toFixed(1) + 's', (i % cols) * tw + 4, Math.floor(i / cols) * th + 15); });
+}
+
+window.clay = { sheet, _cam: camera, _grace: grace, _will: will, _rail: RAIL_PTS, _body: bodyMeshes, _inside: insideDepth, _scene: scene, clipReport, clipFrame, setTime: (t) => { playing = false; cur = t; setTime(t); }, FPS, DUR, W, H, canvas: renderer.domElement };
+</script>
+</body>
+</html>
