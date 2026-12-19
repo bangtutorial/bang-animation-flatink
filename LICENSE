@@ -19,9 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-three.js (assets/starter/lib/three/) is distributed under its own MIT licence,
-see assets/starter/lib/three/LICENSE.
-
-The Bangers font (assets/starter/lib/fonts/Bangers-Regular.ttf), Copyright 2010 The Bangers Project Authors,
-is distributed under the SIL Open Font License 1.1, see assets/starter/lib/fonts/license/OFL.txt.
