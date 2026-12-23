@@ -1,7 +1,7 @@
 # Clay previs (three.js)
 
 The clay is a deterministic three.js page that renders the whole film (all shots, cut to the VO) as untextured coloured clay.
-Its MP4 becomes the video reference. Start from `assets/clay-starter/` (worked example v3: 15 s, 3 travelling shots, two characters, two sets, blocky stand-ins).
+Export one blurred silent reference per locked job and a sharp master preview with narration. Start from `assets/clay-starter/` (worked example v3: 15 s, 3 travelling shots, two characters, two sets, blocky stand-ins).
 
 ## Set-up
 
@@ -15,6 +15,8 @@ Its MP4 becomes the video reference. Start from `assets/clay-starter/` (worked e
 Output is 720×1280 (9:16), 24 fps. Change `W`, `H`, `FPS`, `DUR` at the top for other formats.
 
 ## Colour legend (write it before building)
+
+Use [LEGEND.md](../assets/clay-starter/LEGEND.md) for examples. Record the working map before clay. After approval include only the visible subjects and renumber the attached images per clip.
 
 | clay colour | stands for |
 |---|---|
@@ -33,11 +35,10 @@ mapping into the video prompt.
 
 ## Mannequins
 
-**Blocky low-poly stand-ins, never human-like figures (v1.2).** The video model copies whatever the clay looks like: v2's
+**Blocky low-poly stand-ins, never human-like figures (v1.2).** The video model can imitate the clay geometry. v2's
 human-like mannequins (capsule limbs, ball hands) came back with giant round fists. Build every figure from boxes like a
 Roblox / Minecraft avatar: cube head, box torso, box upper and lower arms (the hand is just the end of the forearm box, no
-hand shape), box legs, a frustum skirt. Then the model has nothing to copy except position, facing and timing, and draws
-anatomy and acting from the sheets and the shot list.
+hand shape), box legs, a frustum skirt. Use the prompt to assign appearance and anatomy to the approved sheets and acting to the shot list.
 
 `class Mannequin` in the starter: hips → spine → neck → head, shoulders → elbows → (hand pivot), hips → knees → feet.
 Silhouettes must say who is who even in grey: skirt vs trousers, bun block vs cap, beard block, broad vs slim shoulders.
@@ -59,16 +60,31 @@ Silhouettes must say who is who even in grey: skirt vs trousers, bun block vs ca
 
 - Shots: an array of `{id, a, b, set, chars(t), cam(t)}` with `a`/`b` = start/end seconds on the VO.
 - **Smooth 3D motion**: animate characters at the full frame rate with eased transitions (0.3-0.8 s for head turns, reaches,
-  sits) — the reference motion is smooth 3D movement drawn flat, not puppet snaps. The starter (v2) does this:
-  `chars(t)` gets the exact local time, changes use `tr()` / `trAng()` / `mix()` (eased). Quick changes (a few frames) are fine
+  sits) — the reference motion is smooth 3D movement drawn flat, not puppet snaps. The bundled starter does this:
+  `chars(t)` gets the exact shot-local time, changes use `tr()` / `trAng()` / `mix()` (eased). Quick changes (a few frames) are fine
   for expressions and sudden action.
+
+## Dialogue blocking
+
+Use `references/dialogue.md` for measured gaps. Match each speaker to a unique marker and plan distinct seated eyelines. Replace repetitive idle motion with a neutral pose, eye lead, one purposeful gesture, then a held pose. Keep non-speakers still or stagger their reactions. Preserve the full frame rate and weight of actual action.
+
+In the starter, fill `DIALOGUE` with the planned cues before frame export and adapt the cast passed to `applySpeech`. The helper uses master seconds in `setTime`. Add the clip offset to all three times in every beat as well as start/end when building a multi-clip master, or pass local time and only that clip's cues. Never reset at a shot cut. The camera function uses shot-local time. `glance(t,start,end,amount)` returns a horizontal gaze offset. Keep the mouth and gaze on the head surface. Each syllable uses [open,peak,closed]. Example for an isolated 15 s scene:
+
+```js
+const DIALOGUE = [
+ {speaker:'Dealer in camel',start:4.40,end:5.25,beats:[[4.40,4.55,4.64],[4.66,4.74,4.82],[4.84,4.98,5.09],[5.09,5.16,5.25]]},
+ {speaker:'Poisson',start:13.90,end:14.85,beats:[[13.90,14.06,14.23],[14.32,14.60,14.84]]}
+];
+// After posing, before rendering, replace the sample cast with the actual actor objects.
+applySpeech({'Dealer in camel':dealer, Poisson:buyer, Elder:elder, Ginger:ginger, Sideburns:sideburns}, t, DIALOGUE);
+```
+
+Check the face and hand positions at both ends of every hold and on syllable peaks. Run the full collision report. Show a preview with reserved gaps and list the planned lines. Native voices arrive at the video stage.
 
 ## Camera (long travelling shots, bold moves)
 
-- Plan **scenes** of 10-25 s with 2-5 shots each; average shot 4-6 s; quick 1-2 s cuts only on action beats.
-- Build at least one **travelling one-shot** per scene (9-17 s): a camera path through several keyframed positions that pushes
-  in to a close-up, pulls back, dollies low across a foreground object and rises on the next character. Use a smooth spline
-  (e.g. `THREE.CatmullRomCurve3` for position and look-at target) rather than straight lerps.
+- Use the locked shot boundaries. Scale the camera work to the available time. A long travelling shot may cover several phrases and include a stable speaking hold. Quick inserts serve actions or reactions.
+- Use `camPath` for curved travel, `beatCamera` for precisely timed arrivals and holds. A foreground pass can reveal a new speaker. Keep eyes and lips visible throughout a line.
 - Shot sizes change inside the shot as the camera moves (wide → medium → close-up → extreme close-up → back out).
 - `orbit(center, radius, angle, height)` for partial orbits (30-90°).
 - Keep the camera inside rooms (check radius against walls and window frames); a camera that ends behind a window post or
@@ -96,21 +112,16 @@ In the page console:
 ```js
 window.exportRange = async (a, b) => { for (let i = a; i < b; i++) { clay.setTime(i / clay.FPS);
   const blob = await new Promise(r => clay.canvas.toBlob(r, 'image/png'));
-  await fetch('/frame?i=' + i, { method: 'POST', body: blob }); } return 'ok'; };
-await exportRange(0, 180); await exportRange(180, 360);
+  const res = await fetch('/frame?i=' + i, { method: 'POST', body: blob }); if (!res.ok) throw Error('Frame '+i); } return 'ok'; };
+const frames = Math.round(clay.DUR * clay.FPS);
+for (let a = 0; a < frames; a += 180) await exportRange(a, Math.min(a + 180, frames));
 ```
 
-Then:
-
-```
-ffmpeg -framerate 24 -i clay/frames/f_%04d.png -c:v libx264 -crf 16 -pix_fmt yuv420p -movflags +faststart clay_ref.mp4
-```
-
-The HUD is HTML, not part of the canvas, so frames are clean. Make a second copy with the VO muxed to check timing by ear.
+Set the master DUR to the approved total and export to a fresh frame directory. Use `clay_package.py --plan planned.json` with the same frame rate and the aligned narration, as in [duration.md](duration.md). The HTML HUD stays out of frames. Review the sharp master with VO and send only the individual silent, blurred references to the video model.
 
 ## Contact sheet for review
 
-Render 10 thumbnails into an overlay canvas (`sheet([t1, t2, ...])` helper used in the first project) and screenshot it, or
+Render the key frames with `clay.sheet([t1, t2, ...])` and screenshot it, or
 grab frames from the MP4 with ffmpeg. Check every shot before export: framing, who is visible, faces readable, nothing clipping.
 
 ## Stopping block shapes from leaking into the render (Black Bart test, 2026-12-10)
@@ -120,7 +131,7 @@ figure on a boulder, a very low angle under rearing horses) and the blocks fille
 and horses:
 - **Blur the clay video before upload** (`ffmpeg -vf gblur=sigma=7` at 720 x 1280). Silhouettes, positions and the camera
   move stay readable; the crisp box edges the model would copy are gone.
-- **Prompt wording decides the rest** (template v1.3 in `prompts-video.md`): call the clay a "camera and staging plan"
+- **Prompt wording decides the rest** (template V4 in `prompts-video.md`): call the clay a "camera and staging plan"
   whose dummies are "position markers", describe each character's real look in organic words, add the count rule, and never
   write block / box / blocky / low-poly, not even as a ban. The earlier fix sentence ("... never boxes or blocky shapes")
   worked once and failed once on the same clay (Bart came back as a box man in close shots). Do not round the mannequins

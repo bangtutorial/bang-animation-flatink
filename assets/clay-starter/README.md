@@ -1,18 +1,15 @@
 # clay-starter (worked example v3)
 
-A complete colour-coded clay previs from the first flatink project ("Grace Darling", 15 s, 9:16, 24 fps), rebuilt after the
-v1.1 corrections: **3 travelling shots instead of 8 quick cuts, smooth eased character motion at full frame rate**.
-v3 (v1.2) swaps the human-like mannequins for **blocky low-poly stand-ins** (cube heads, box limbs, no hand shapes):
-camera, timing and positions are unchanged, clip check clean.
+The bundled v3 rig demonstrates Grace Darling in three shots, 15 s at 24 fps. The [V4 legend](LEGEND.md) contains a matching prompt with native effects and a separate Eiffel Tower salon example with two speaking roles. Use the locked job durations from [duration planning](../../references/duration.md) for your project.
 
 | shot | time | what |
 |---|---|---|
 | A | 0-5.7 s | one-shot: the camera orbits down the spiral stairs with GRACE (coral), drops low across the table edge (foreground) and rises into a two-shot with WILLIAM (blue) seated at the table, who looks up and smiles |
 | B | 5.7-10.9 s | one-shot: close on William's hands at the big lamp (gold), pulls back to reveal Grace, swings around the lamp, slips out through a gap in the glass; William turns away from Grace, then points at the sky and Grace looks up |
-| C | 10.9-15 s | close-up of Grace through the glass, slow push-in while her eyes narrow |
+| C | 10.9-15 s | close-up of Grace through the glass, push in, glance, rush closer and hold from 13.88 s through the end |
 
 - `index.html` – the whole previs. Edit the `SHOTS` array (one entry per shot: `a`/`b` seconds, `set`, `chars(t)`, `cam(t)`;
-  both receive the time LOCAL to the shot), the set builders (`room`, `lamp`) and the `Mannequin` class. Helpers: `tr()` eased
+  both receive the time LOCAL to the shot), the set builders (`room`, `lamp`) and the `Mannequin` class. Use `beatCamera()` for timed arrivals and holds, `glance()` for gaze and `DIALOGUE` with `applySpeech()` for syllable beats. Keep speech on master time in the starter. Helpers: `tr()` eased
   transition, `trAng()` eased angle, `mix()` eased arrays, `camPath()` Catmull-Rom camera path through timed keys,
   `gracePosA()` shows how to drive the camera from a character's position.
 - `serve.py` – static server + `POST /frame?i=N` writes `frames/f_NNNN.png` for export.

@@ -1,0 +1,95 @@
+{
+  "title": "The locked archive",
+  "format": "English · 9:16",
+  "timing": {
+    "total_seconds": 60,
+    "max_generate_seconds": 30,
+    "model": "Muse Video 2.0",
+    "model_max": 30,
+    "reference_max": 30,
+    "min_generate": 4
+  },
+  "scenes": [
+    {
+      "title": "The letter",
+      "tag": "Scene 1 · The letter",
+      "text": "A clerk opens the morning mail. At the bottom is a letter from his own office. The signature is his. The date is tomorrow. He turns it over. There is a map.",
+      "vo_cues": [
+        {
+          "tag": "curious"
+        }
+      ]
+    },
+    {
+      "title": "The station",
+      "tag": "Scene 2 · The station",
+      "text": "He follows the blue ink to the old station. The clock is running backwards. A stranger waits under it.",
+      "vo_cues": [
+        {
+          "tag": "quietly"
+        }
+      ]
+    },
+    {
+      "title": "The key",
+      "tag": "Scene 3 · The key",
+      "text": "Inside the envelope he finds a brass key. It fits a locker beside the clock. A second map points straight back to the office.",
+      "vo_cues": [
+        {
+          "tag": "seriously"
+        }
+      ]
+    },
+    {
+      "title": "The discovery",
+      "tag": "Scene 4 · The discovery",
+      "text": "He runs upstairs and opens the archive. The shelves are empty except for one envelope. He recognises the paper. He knows the signature. And then he sees the desk calendar. He has been reading the wrong date all morning.",
+      "vo_cues": [
+        {
+          "tag": "dryly"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "scene": 1,
+      "end": 15,
+      "move": "Crane down to letter",
+      "slack": 1
+    },
+    {
+      "scene": 2,
+      "end": 25,
+      "move": "Track to the clock",
+      "slack": 1
+    },
+    {
+      "scene": 3,
+      "end": 37,
+      "move": "Push to key",
+      "slack": 1
+    },
+    {
+      "scene": 4,
+      "end": 49,
+      "move": "Follow to archive"
+    },
+    {
+      "scene": 4,
+      "end": 60,
+      "move": "Tilt to calendar"
+    }
+  ],
+  "dialogue_master": [
+    {
+      "speaker": "Stranger",
+      "start": 19.4,
+      "end": 20.2,
+      "text": "You're early.",
+      "delivery": "softly"
+    }
+  ],
+  "video_settings": "Muse Video 2.0 · 720p · 9:16 · native audio on",
+  "images": []
+}

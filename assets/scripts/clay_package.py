@@ -16,7 +16,9 @@ import subprocess
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--frames', required=True)
-ap.add_argument('--segments', required=True)
+mode = ap.add_mutually_exclusive_group(required=True)
+mode.add_argument('--segments')
+mode.add_argument('--plan', help='Locked production JSON from plan_clips.py')
 ap.add_argument('--narration', required=True)
 ap.add_argument('--out', default='clay')
 ap.add_argument('--fps', type=int, default=24)
@@ -24,7 +26,19 @@ ap.add_argument('--blur', type=float, default=7)
 ap.add_argument('--pattern', default='f_%04d.png')
 a = ap.parse_args()
 
-segs = [int(x) for x in a.segments.split(',')]
+if a.plan:
+    import json
+    from plan_clips import validate
+    with open(a.plan, encoding='utf-8-sig') as f:
+        plan = json.load(f)
+    validate(plan)
+    if plan.get('segmentation') != 'locked' or not plan.get('videos'):
+        ap.error('Lock the plan on measured VO before packaging')
+    segs = [v['seconds'] for v in plan['videos']]
+    generates = [v.get('generate_seconds', v['seconds']) for v in plan['videos']]
+else:
+    segs = [int(x) for x in a.segments.split(',')]
+    generates = segs
 n = len(glob.glob(os.path.join(a.frames, '*.png')))
 need = sum(segs) * a.fps
 assert n >= need, 'only %d frames exported, %d s x %d fps needs %d' % (n, sum(segs), a.fps, need)
@@ -38,8 +52,23 @@ run('-framerate', str(a.fps), '-i', src, '-i', a.narration, '-frames:v', str(nee
 start = 0
 for i, s in enumerate(segs, 1):
     out = os.path.join(a.out, 'clay_v%d_ref.mp4' % i)
-    run('-framerate', str(a.fps), '-start_number', str(start), '-i', src, '-frames:v', str(s * a.fps),
-        '-vf', 'gblur=sigma=%g' % a.blur, *enc, out)
-    print('%s  %d s  (frames %d-%d)' % (out, s, start, start + s * a.fps - 1))
+    gen = generates[i-1]
+    tail = ['-frames:v',str(gen*a.fps),'-vf','gblur=sigma=%g' % a.blur,*enc,out]
+    if gen == s:
+        run('-framerate',str(a.fps),'-start_number',str(start),'-i',src,*tail)
+    else:
+        # End the input at this clip and repeat its last frame, never borrow the next scene.
+        cmd = ['ffmpeg','-v','error','-y','-f','image2pipe','-framerate',str(a.fps),
+               '-c:v','png','-i','pipe:0',*tail]
+        with subprocess.Popen(cmd,stdin=subprocess.PIPE) as proc:
+            for index in range(start,start+s*a.fps):
+                with open(src % index,'rb') as frame:
+                    data=frame.read()
+                proc.stdin.write(data)
+            for _ in range((gen-s)*a.fps):
+                proc.stdin.write(data)
+            proc.stdin.close()
+            if proc.wait(): raise subprocess.CalledProcessError(proc.returncode,cmd)
+    print('%s  %d s generation, %d s edit (frames %d-%d)' % (out, gen, s, start, start + s * a.fps - 1))
     start += s * a.fps
 print(os.path.join(a.out, 'preview.mp4'), ' %d s with narration' % sum(segs))

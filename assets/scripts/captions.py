@@ -47,7 +47,11 @@ events = []
 for k, c in enumerate(chunks):
     start = c[0]['s']
     end = chunks[k + 1][0]['s'] if k + 1 < len(chunks) else min(dur, c[-1]['e'] + 0.9)
+    if k+1<len(chunks) and c[0].get('dialogue')!=chunks[k+1][0].get('dialogue'):
+        end=min(end,c[-1]['e']+.14)
     text = ' '.join(w['w'] for w in c)
+    if c[0].get('dialogue'):
+        text=r'{\1c&HFFFFFF&}'+text
     events.append('Dialogue: 0,%s,%s,Cap,,0,0,0,,{\\pos(540,1535)%s}%s' % (ts(start), ts(end), POP, text))
 
 ass = os.path.splitext(a.out)[0] + '.ass'
@@ -63,7 +67,7 @@ with open(ass, 'w', encoding='utf-8') as f:
 
 ass_dir, ass_name = os.path.split(os.path.abspath(ass))
 fonts = 'C\\:/Windows/Fonts' if os.name == 'nt' else '/usr/share/fonts'
-vf = ("scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,fps=%d,"
+vf = ("setpts=PTS-STARTPTS,scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,fps=%d,"
       "subtitles=%s:fontsdir='%s',format=yuv420p" % (a.fps, ass_name, fonts))
 cmd = ['ffmpeg', '-v', 'error', '-y', '-i', os.path.abspath(a.video), '-i', os.path.abspath(a.vo), '-vf', vf,
        '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-crf', '17', '-preset', 'slow', '-c:a', 'aac', '-b:a', '192k',

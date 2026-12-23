@@ -1,21 +1,21 @@
 ---
 name: bang-animation-flatink
-description: "Make short narrated 2D animation in a FLAT HAND-INKED TV-cartoon look (one flat skin colour, thin wobbly hand-drawn ink lines, hatched cheek blush and tiny ink texture marks on the skin, caricatured faces, smooth 3D-like motion drawn flat, long travelling camera shots inside each scene, painted atmospheric backgrounds, 2-3 word pop captions) with AI video models. The camera and blocking are NOT left to the prompt: they are animated first as a colour-coded 3D clay previs in three.js and passed to the video model (Seedance 2.0 by default) as the video reference. Covers script writing (80-120 s true-story structure: cold-open hook, stakes, escalation with short dialogue, late name reveal, ironic closing line), character sheets (text-only prompt template, no third-party reference images), background prompts, the clay previs (colour legend, mannequins, smooth motion, travelling one-shots, automatic interpenetration check, frame export), video prompts per model, long videos split into segments, captions and VO assembly. Runs in two modes: with a media connector (the AI generates), or as a manual hand-off where the AI writes the script, the prompts and the clay previs and builds a tabbed HTML production sheet, the user generates the voice, the images and the clips in their own tools, and the AI assembles the final video. Use when the user asks for 'bang-animation-flatink', 'flatink', 'flat ink', 'gaya Zelva', 'kayak Zelva', flat vector cartoon history shorts, 'clay previs', 'gray clay sebagai referensi video', 'production sheet', 'lembar produksi', 'tanpa MCP', or wants AI video whose camera moves follow a 3D blockout. Not for stickman/cut-out puppets drawn in code (bang-animation-stickman), capsule history (bang-animation-capsule), horror (bang-animation-horror), realistic 3D (bang-3d-shorts) or live-action prompts (bang-film)."
+description: "Create narrated, flat hand-inked 2D shorts with Seedream 5.5 V4 character sheets, props and backgrounds, and Muse Video 2.0 using a colour-coded three.js clay camera plan. Natural proportions, flat skin, faint cheek speckles, irregular pen strokes, timed character dialogue, VO gap checks, held reactions and travelling shots. Covers true stories, script, approved narration, clay preview, video prompts, captions, thumbnails and a tabbed HTML production sheet. Supports connected generation or manual hand-off. Use for bang-animation-flatink, flatink, flat ink, gaya Zelva, kayak Zelva, cartoon history shorts, clay previs, gray clay sebagai referensi video, production sheet, lembar produksi and tanpa MCP. Seedance 2.0 Fast remains an alternative."
 license: MIT
 metadata:
   author: Bang Tutorial
   author_url: https://youtube.com/bangtutorial
-  version: "1.5.1"
-  updated: "2026-12-20"
+  version: "1.6.0"
+  updated: "2026-12-24"
 ---
 
 # Bang Animation Flatink — flat hand-inked 2D shorts driven by a 3D clay previs
 
-**v1.5.1 · by [Bang Tutorial](https://youtube.com/bangtutorial) · MIT.** What changed in each version: `CHANGELOG.md`.
+**v1.6.0 · by [Bang Tutorial](https://youtube.com/bangtutorial) · MIT.** What changed in each version: `CHANGELOG.md`.
 
-The look: flat 2D cartoon characters with thin, slightly wobbly hand-drawn ink lines, one flat skin colour with sparse ink
-texture marks, caricatured faces, smooth 3D-like movement drawn flat, over softly lit painted backgrounds, with a camera that keeps
-travelling through each scene. **Style inspired by Zelva Studio
+The look combines believable silhouettes and flat colour with fine ink strokes, coral speckles and restrained reactions. Use **Seedream 5.5** for the images and **Muse Video 2.0** for animation unless the user selects another model. Keep body poses steady while the camera travels. The V4 label identifies the prompt style only.
+
+**Style inspired by Zelva Studio
 (<https://www.youtube.com/@ZelvaStudio>)** — see `README.md` for the credit. This skill reproduces the *direction* of the look
 from text prompts only and contains none of their assets. **Never use their frames or clips as reference images or videos in
 anything you publish.**
@@ -26,43 +26,57 @@ within ±0.04 s and kept both characters' identities; with prompts alone, orbits
 ## Why the clay previs
 
 Video models do not follow camera directions written in a prompt reliably (how far an orbit turns, when it starts, how fast).
-They DO follow a reference video almost frame for frame. So:
+A reference video guides camera and staging. Verify the result against its shot list.
 
 1. **3D decides the camera and staging**: a colour-coded block-out of boxes (three.js) holds every camera move, framing,
    cut, position, facing and movement timing, locked to the narration. Acting and anatomy are written in the shot list.
 2. **AI decides the look**: character sheets + background paintings (image refs) and one style paragraph.
-3. The prompt only maps clay colours to references and states the style.
+3. The prompt maps markers to numbered references and specifies acting, local shot timing, native voices, ambience and effects. Use the two V4 examples in [LEGEND.md](assets/clay-starter/LEGEND.md) after preview approval.
 
-The model copies the clay faithfully, **including its mistakes** (a head sinking into a prop in the clay sinks in the video
+The model can reproduce the staging, **including its mistakes** (a head sinking into a prop in the clay sinks in the video
 too). The clay must be clean and readable.
+
+## First step for a new film · duration choices in chat
+
+Before scripting, read `references/duration.md`. Ask only for values the user has not already supplied, in one interactive chat prompt if available. Offer **total finished duration** (30 / 60 / 90 / 120 s or custom) and **maximum per generation** (5 / 10 / 15 / 30 / 45 s or custom). Accept typed answers. Wait for missing values. Do not ask on unrelated tasks, continuation or edits with settings already established. When explicitly delegated, use 90 s and the selected model's verified limit (Muse Video 2.0 normally 30 s). Preserve the video model choice separately.
+
+Save `timing` in spec.json. Adapt shots to the cap. Plan scenes provisionally, then run `assets/scripts/plan_clips.py` on the measured, aligned VO and shot boundaries. Protect dialogue and travelling shots. Multiple scenes may share a clip. Accept shorter clips as needed. The retained durations must sum to the requested total, and every generation must fit both the chosen cap and model limits. Keep the HTML settings read-only and each video prompt self-contained with clip-local times only.
 
 ## Two ways to run
 
 Decide at the start, from the tools in the session and what the user says:
 
 - **Connected:** a media connector is available and the user wants the AI to generate. Follow the workflow table below;
-  ask before every paid generation.
+  check the quote and obtain approval unless the user already requested that generation directly.
 - **Manual hand-off:** no connector, or the user generates in their own tools. Same steps, but voice, images and clips
   are made by the user from a **production sheet** the AI builds, and the user approves the clay preview before any clip
   is generated. Stages, file names, the sheet and its scripts: `references/manual-workflow.md`.
 
-Either way the order is fixed: script and narration first, then images, then the clay on the narration timing, then video.
+Choose durations, write the script, approve narration, align the shot plan, check images, build clay and review the preview before video generation. Manual sheets may include image prompts alongside the draft script.
+
+## Direction and sound · use throughout both workflows
+
+Read `references/dialogue.md` before scripting. Use the user's duration and language. Plan short character reactions where they add emotion, with distinct voices and native sound effects. Respect narration-only requests. Keep acted lines out of the narrator recording. Write planned master intervals, exact lines, speakers and delivery under `dialogue_master`. The planner supplies clip-local `dialogue` after VO alignment. Reserve real VO gaps using `assets/scripts/dialogue_sync.py` before staging. Keep the original VO and word times.
+
+Use timed camera beats, an extreme reaction insert where motivated, glances and a steady lip-readable hold for each line. See `references/camera.md` and `references/clay-previs.md`. The clay MP4 is silent. Explicitly request native audio in dialogue clips. Preserve ambience and effects. After generation measure speech instead of assuming requested times. For drift, use `assets/scripts/retime_dialogue.py` on safe intervals if needed. For voiced scenes use `assets/scripts/assemble.py --plan planned.json --dialogue measured.json` with measured cues, verify speech separation, and listen to the exported mix. Never solve competing voices just by lowering one.
+
+For the Script tab, keep plain narrator text and write scene-specific `vo_cues` as in `references/manual-workflow.md`. Standard is the default. ElevenLabs v4 displays and copies bracketed delivery directions only for the narrator.
 
 ## Workflow
 
 | step | output | gate |
 |---|---|---|
-| 1. script + VO first | script (80-120 s) → `audio/vo.mp3` + Whisper word times | structure from `references/script.md`; user picks the voices; VO approved before any asset |
-| 2. scene + shot list on the VO | scenes (10-25 s) → shots (time, size, action, camera move) | at least four named camera moves per 15 s (`references/camera.md`); one travelling one-shot per scene; quick cuts only on action beats |
-| 3. character sheets | one sheet per character (GPT Image 2.6) | text-only template v7 (`references/prompts-image.md`); flat skin, thin wobbly lines, texture marks |
-| 4. backgrounds | one painting per location (empty, no people) | `references/prompts-image.md` background block |
-| 5. clay previs | `clay/index.html` → `clay_ref.mp4` (silent) | colour legend written; `clay.clipReport()` clean; each shot checked as a contact sheet |
-| 6. video | model output (segments for long videos) | `references/prompts-video.md`; total video-ref length within the model limit; `references/long-form.md` for > 15 s |
-| 7. check | cut timing vs clay, identity, face rigidity | `assets/scripts/cut_check.py` |
-| 8. finish | captioned MP4 with VO | `assets/scripts/captions.py` (pop captions) |
+| 1. script + VO first | script (selected total, with room for dialogue) → `audio/narration.mp3` + Whisper word times | structure from `references/script.md`; user picks the voices; VO approved before any asset |
+| 2. scene + shot list on the VO | scenes → timed shots (time, size, action, camera move) | scale camera beats to clip length, about four named moves per 15 s (`references/camera.md`); one travelling shot per scene when feasible; quick cuts on actions or motivated reaction inserts |
+| 3. character sheets | Seedream 5.5 · 2K · 16:9, one turnaround per lead and one lineup per group | text-only V4 templates in `references/prompts-image.md`, flat skin, natural proportions, delicate facial ink |
+| 4. backgrounds | Seedream 5.5 · 2K, one empty painting per location | `references/prompts-image.md` background block |
+| 5. clay previs | `clay/index.html` → `clay/preview.mp4` with VO and silent `clay/clay_vN_ref.mp4` files | colour legend written; `clay.clipReport()` clean; each shot checked as a contact sheet |
+| 6. video | selected video model, default Muse Video 2.0 · 720p, V4 prompt and approved clay per adaptive clip | `references/prompts-video.md`; total video-ref length within the model limit; `references/long-form.md` for multi-clip work |
+| 7. check | cut timing, identity, actual words, speaker, lip sync and VO gaps | `assets/scripts/cut_check.py` |
+| 8. finish | mixed VO, dialogue, ambience and pop captions | `assets/scripts/assemble.py` and `references/dialogue.md` |
 | 9. thumbnail | one 9:16 poster image with the title in it (Seedream 5.5) | `references/thumbnail.md`: close-up, two-line title partly behind the head, title text ≠ video title; check the spelling |
 
-Ask before every paid generation unless the user asked for it directly; state the model, length and credit cost.
+Quote the model, job length and cost before submission. Obtain approval unless the user already requested that generation directly.
 
 ## Hard rules (learned the hard way)
 
@@ -74,13 +88,11 @@ Ask before every paid generation unless the user asked for it directly; state th
 3. **Blocky stand-ins, clay faces two eyes + mouth only.** Figures are Roblox-like boxes with no hand shapes (the model
    copies clay shapes). **Faces:** No eyebrows (small dark brow blocks read as a second pair of eyes). Eyes sit exactly
    on the head surface (never half inside, or one disappears when the head turns). The neck runs up into the head.
-4. **Smooth 3D motion, drawn flat.** Animate the clay at the full frame rate with eased moves; heads and bodies turn through
-   space with volume. Faces keep their shape while talking (mouth shape changes, no wide grins). Not puppet snaps.
-5. **Bold travelling camera, few cuts** (vocabulary in `references/camera.md`: at least four different named moves per 15 s). Scenes of 10-25 s; average shot 4-6 s; one-shots of 9-17 s that push in, pull back and
-   dolly across foreground objects to reveal the next character; quick cuts only on action beats; partial orbits 30-90°.
+4. **Restrained acting, smooth camera.** Hold clear poses between story beats. Lead reactions with eyes and brows, one character at a time. Keep faces stable through natural turns and hands at their contacts until the next action. Preserve full-frame-rate camera travel.
+5. **Bold travelling camera, few cuts** (vocabulary in `references/camera.md`: scale moves to time, typically four per 15 s). When the cap permits, use scenes of 10-25 s, average shot 4-6 s; one-shots of 9-17 s that push in, pull back and
+   dolly across foreground objects to reveal the next character; quick cuts on actions or motivated reaction inserts; partial orbits 30-90°.
    A previs of short static medium shots gives a timid, choppy video.
-6. **Seedance 2.0 limit is the TOTAL of all video references: 15 s.** A 15 s clay alone fits; clay + any style clip fails
-   ("Total duration of input videos is too long"). Happy Wan (45 s total) and MAGI-2 (30 s total) take clay + extra clips.
+6. **Check generation and input limits separately.** Use the current model and mode, the chosen cap, allowed durations and combined video-reference budget from `references/duration.md`. The 15 s examples do not set a universal limit.
 7. **Sheets decide the look.** The video model copies the sheets: flat skin, line weight and face marks must already be right
    in the sheets. Generate sheets from zero with the template; do not "fix" an old sheet by using it as a reference.
 8. **Never light a close-up from behind.** A lamp or window between the camera and a face turns the flat skin into shaded,
@@ -90,28 +102,34 @@ Ask before every paid generation unless the user asked for it directly; state th
 10. **The prompt, not the clay, keeps dummy shapes out of the video.** Call the clay a "camera and staging plan" with
    "position markers", describe every character in organic words from the sheets, add the count rule ("one marker is one
    subject, nothing without a marker") and never write block, box or blocky in a video prompt. If shapes still leak, blur
-   the clay reference; do not reshape it. Template v1.3 in `references/prompts-video.md`.
+   the clay reference; do not reshape it. Template V4 in `references/prompts-video.md`.
 
 ## Files
 
 | file | what |
 |---|---|
+| `references/duration.md` | chat presets, custom values and adaptive clip planning |
+| `assets/scripts/plan_clips.py` | scenes and VO to legal whole-second jobs and local cues |
 | `references/script.md` | script structure (beats, line rules, titles, script → shots) with an original example |
 | `references/style.md` | the look in detail: characters, lines, texture marks, backgrounds, motion, camera, captions |
 | `references/camera.md` | camera vocabulary: named moves with numbers (push-in, crane, whip pan, crash/snap zoom, dolly zoom, Dutch, orbit, spiral, truck parallax, extreme push-in to the eye…), rules for 9:16 |
 | `references/thumbnail.md` | Thumbnail layout rules (close-up, title partly behind the head), prompt with the title rendered by the model, model comparison, code alternative (`assets/scripts/make_thumb.py`) |
-| `references/prompts-image.md` | character sheet template v7 (text-only), background template, writing character descriptions, version history |
-| `references/prompts-video.md` | video prompt templates (Seedance 2.0 clay-only, Happy Wan / MAGI-2 with style clip), settings, limits, model comparison |
+| `references/prompts-image.md` | Seedream 5.5 V4 turnaround and cast prompts, prop and background templates, prior prompt history |
+| `references/prompts-video.md` | Muse Video 2.0 V4 motion and staging prompts, audio directions and model alternatives |
 | `references/clay-previs.md` | building the clay: legend, mannequins, faces, smooth motion, travelling camera, clip check, export |
-| `references/long-form.md` | videos longer than one generation (e.g. 2 min): segments, VO split, continuity, cost |
+| `references/long-form.md` | adaptive segments, master VO, continuity and repair |
 | `references/finishing.md` | VO-first, captions spec, cut-timing check, side-by-side comparisons |
-| `assets/clay-starter/` | worked clay previs v3 (three.js, 15 s, 3 travelling shots, smooth motion, blocky stand-ins, two characters, two sets) + local three.js + frame-receiving server |
+| `assets/clay-starter/` | worked clay previs v3 (three.js, 15 s, 3 shots, timed holds, blocky stand-ins, two characters, two sets) + local three.js + frame-receiving server |
 | `references/manual-workflow.md` | the hand-off mode: six stages, what the user sends and gets back, project layout, the production sheet, tested limits |
 | `assets/scripts/build_sheet.py` | `spec.json` → `sheet.html`, the tabbed production sheet (Script · Images · Preview · Videos · Assemble); click a reference picture to copy it |
 | `assets/scripts/serve_sheet.py` | local server for the sheet: lets a click copy a clay video FILE to the clipboard (a web page alone cannot) |
 | `assets/sheet-spec.example.json` | a complete spec for the sheet (three clips) |
 | `assets/scripts/word_times.py` | word timings of the user's narration file (Whisper) for shot planning and captions |
 | `assets/scripts/clay_package.py` | exported clay frames → `preview.mp4` with narration + one blurred reference clip per video |
+| `references/dialogue.md` | timed lines, native sound, VO planning and final checks |
+| `assets/dialogue.example.json` | two local speech cues for one 15 s scene |
+| `assets/scripts/dialogue_sync.py` | reserve measured VO gaps and remap word times |
+| `assets/scripts/retime_dialogue.py` | optional linked picture and sound correction |
 | `assets/scripts/assemble.py` | join the user's clips, lay the narration, duck clip audio, loudness, captions → final video |
 | `assets/scripts/captions.py` | pop captions (2-3 words) + VO on a finished video |
 | `assets/scripts/cut_check.py` | detect cuts in a generated video and compare them with the clay's cut times |

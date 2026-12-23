@@ -1,10 +1,16 @@
 # Video prompts
 
-## Models (first project, same prompt and clay, 15 s)
+## Current defaults
+
+Use **Muse Video 2.0** (`muse_video_2_0`, generate) with **Seedream 5.5** sheets. Start with 9:16, 720p, one approved silent clay clip and numbered images. Follow `duration.md`. Write only the generation duration from the approved clip in each prompt. A 15 s example does not set the limit. Keep totals and cap outside the copied text. Match the approved segment length and check current model limits and quote. Keep the narration separate for the final mix. Seedance 2.0 Fast is an alternative when requested. The following older tests are historical comparisons.
+
+## Historical comparison (15 s, visual tests only)
+
+The audio-off settings and prices below belong to older tests. Check current quotes and request native sound for the present workflow.
 
 | model | settings | credits | cut timing vs clay | notes |
 |---|---|---|---|---|
-| **Seedance 2.0** (`seedance_2_0`) | mode `std`, 720p, 9:16, `generate_audio` false | 67.5 | **±0.04 s** | flattest, most caricatured; default. Video refs: max 3, **total ≤ 15 s** → clay only |
+| **Seedance 2.0** (`seedance_2_0`) | mode `std`, 720p, 9:16, `generate_audio` false | 67.5 | **±0.04 s** | flattest, most stylised in this earlier test. Video refs: max 3, **total ≤ 15 s** → clay only |
 | Happy Wan (`happy_wan`) | mode `generate`, 720p, 9:16, `generate_audio` false | 30 | ±0.09 s | cheapest; slightly warmer shading, wide toothy grins; video refs up to 45 s total |
 | MAGI-2 (`magi_2`) | 1080p only, 25 fps, `generate_audio` false | 37.5 | up to +0.78 s | good flat style, but cuts drift late and it re-composes shots |
 
@@ -18,55 +24,49 @@ Petrov test (v1.2 template, blocky clay, Seedance 2.0 **fast** 720p, 37.5 credit
 characters kept one proportion system, and the single quoted line was spoken on time (13.0 s as written in the prompt) with
 no narrator or music added. Fast mode is good enough for format tests.
 
-**Dialogue by the video model.** Only the narrator is TTS. Leave a gap in the VO, write the line in the shot list with its
-time and delivery (`at 13 seconds says calmly in a low voice: "It's a false alarm."`), set `generate_audio` true, add an
-audio line (`Audio: siren, room hum and his one spoken line. No narrator, no music.`) and do not pass the VO as an audio
-reference. In finishing, duck the video's audio under the narration and lay the VO on top.
-
-Prompt-only (no clay) tests with Seedance 2.5, WAN 3.0 Prime, Gemini Omni Flash and Kling 4.0 never got the orbits right.
+For current dialogue generation use [dialogue.md](dialogue.md). See [LEGEND.md](../assets/clay-starter/LEGEND.md) for complete prompts with and without speech. The examples demonstrate the format. Use the actual plan for each new clip.
 
 ## References
 
-- **Video**: the clay previs (`clay_ref.mp4`, silent, same length as the output).
-- **Images**: one sheet per character first (image 1, 2 ...), then one background painting per location.
-- **Audio**: the VO (so pacing follows the narration). Set `generate_audio` false; the VO is muxed afterwards.
+- **Video**: the correct silent `clay/clay_vN_ref.mp4` for this job, matching `generate_seconds` including any approved end hold.
+- **Images**: lead sheets first, then relevant group lineups, recurring props and location paintings. Number only the attached images.
+- **Audio**: use VO timing to plan the clay. Keep narration separate for assembly. Include only intentionally scripted speech or sounds in the generation prompt.
 - With Happy Wan / MAGI-2 you may add a short, *licensed* style clip as video 2 (never a frame or clip from another studio in
   published work).
 
-## Template v1.3 — clay as a camera and staging plan (Seedance 2.0 fast)
+## V4 · camera and acting prompt
+
+Fill the slots, remove unused image roles and number images in attachment order. Use clip-local seconds. Describe every visible marker by its real-world identity. Include group counts, seat order, hand contacts and the final framing. For another aspect ratio replace 9:16.
 
 ```
-Vertical 9:16, {SECONDS} seconds. Hand-drawn 2D cartoon animation in flat vector style: flat unshaded colours and thin
-hand-drawn ink outlines, exactly the drawing style of the character sheets (images {n}) and the painted background (image {m}).
+Vertical 9:16, {GENERATE_SECONDS} seconds. {ERA AND PLACE}. Flat hand-inked 2D TV animation. Thin tapered dark outlines, vivid solid clothing colours and softly painted scenery. Use the character designs from {CHARACTER IMAGES}, props from {PROP IMAGES} and locations from {BACKGROUND IMAGES}. Keep each person's flat skin tone consistent under soft frontal light. Preserve faint coral speckles across cheeks and nose, two or three irregular fine cheek strokes, small lower-lid ticks and pen-stroke brows.
 
-How to use the references:
-The reference video is only a camera and staging plan. Take two things from it. First, the camera work: the camera path and
-speed, the framing and shot size of each moment, the lens changes and the timing of every cut. Second, the cast of each shot:
-one marker is one subject. Draw exactly the subjects that have a marker, in the same number, at the same places in the frame
-and moving along the same paths, and nothing that has no marker: no additional {people, horses, vehicles, roads ...}.
-The plan carries no information about how anything looks: its grey scenery and coloured stand-in dummies are position
-markers, and none of their shape, colour or surface appears in the film. Everything visible is drawn new from the images:
-the people from the character sheets (images {n}), {the props from image k}, the landscape from image {m}. Each person has
-the anatomy, proportions, face, hands and clothing of their sheet, with rounded organic forms, soft cloth folds and
-expressive acting.
+The reference video is a camera and staging plan only. Match its path, speed, framing, lens changes and exact cut times. One marker is one subject. Draw only marked subjects in the indicated numbers, places and paths. Redraw every form from the image references with organic anatomy, natural hands and cloth. Marker colours identify positions only.
 
-Who the markers stand for:
-- The {colour} marker is the position of {CHARACTER A}. {He/She} is drawn exactly as image {n}: {full appearance in positive,
-  organic words: build, coat and how the cloth hangs, hat, mask, what the hands hold}.
-- The {colour} marker is {CHARACTER B}, drawn as {which figure of which image}.
-- Each {colour} marker {on wheels} is one {object} ... There are {N} in this shot, no more.
-- {Every grey shape that matters, named as the real thing: "the big grey ball is a rounded, weathered granite boulder",
-  "the grey mounds are leafy green manzanita bushes with twisting red branches", "the pale band is the one dirt road"}.
+Restrained limited animation. Travel smoothly at full frame rate between poses. Settle on each speaker for the line. Keep skull, jaw, nose and hair silhouettes stable. Let pupils and brows lead each reaction. Keep the chin level, shoulders quiet and hands at their established contacts until the scripted action. Give one person at a time a clear gesture, then settle into the next pose. For action, turn and reach with natural weight and smooth arcs. Keep cheek speckles and fine ink strokes attached to the face through turns.
 
-Motion: fluid, full hand-drawn animation; coats, cloth and hair move softly. The camera is bold and always moving.
-
-Shots (camera and cast exactly as in the plan):
-{t0-t1}s: {named camera move}. {Who is in the shot, how many, where}; {what they do, in acting terms}. {What stays empty}.
-...
-{If chained: "The video ends exactly on the given last frame." / "The video starts exactly on the given first frame: ..."}
-
-Audio: {sounds}. {The one spoken line with its time, if any.} No narrator, no music. No text or subtitles.
+{COLOUR TO SUBJECT MAP, WITH IMAGE NUMBER AND APPEARANCE}
+{START–END s, NAMED CAMERA MOVE, SUBJECT COUNT, ACTION, THEN HOLD}
+{NEXT SHOT OR CONTINUATION WITH EXACT CUT TIMES}
+Native audio: {ROOM TONE AND TIMED EFFECTS}. Each scripted line is spoken once in {LANGUAGE}.
+{LOCAL START–END s}: {SPEAKER, APPEARANCE, POSITION} {DELIVERY AND VOICE}: “{EXACT LINE}”
+Only the current speaker articulates. Keep jaw and head volume steady and all other lips closed. No narrator, additional voices or music.
+Clean picture without captions or overlays.
 ```
+
+Add one line entry per utterance. Identify the speaker and visible lip action in the matching shot. Write the spoken words only once, in either the shot or the audio section. Match the clay mouth beats. Do not say “silent acting” or “mouths closed” globally in a voiced clip. For narration-only intervals request quiet room tone, specific effects and closed mouths. For an entire dialogue-free clip replace the dialogue section with ambience and effects only, no speech. Honour explicit silent requests. Keep VO separate. See `dialogue.md` for measurement and mixing.
+
+Example native audio for the 15 s salon scene, with the shot plan from `dialogue.md`:
+
+```
+Quiet hotel room tone, chair creak at 6.7 s and soft paper rustle at 9.875 s. Generate only two English lines with subtle French accents.
+4.40–5.25 s: the stout man in camel with a black moustache asks quietly in a doubtful bass, “An official?”
+13.90–14.85 s: the buyer in green with a gold bow tie whispers in a distinct, startled mid register, “For scrap?”
+Only the named speaker moves his lips during his line. Let each mouth settle closed before leaving the shot. No other voices, narration, music or lettering.
+```
+
+Example reaction in a 15 s shot: “At 6.0 s his pupils glance towards the phone while both palms rest on the desk. Hold until 6.9 s. Over 0.3 s his eyes drop to the receipt and the inner brows lift. Keep his chin level and hold to 9.5 s as the camera arcs left.”
+For a different, non-speaking group shot, stagger reactions: “At 5.7 s the seated man in camel lifts one brow. At 6.6 s the man in blue glances sideways. The others hold their poses.”
 
 Why each part is there (Black Bart, same clay and sheets, only the prompt changed; one generation per wording, so treat it
 as strong evidence, not proof):
@@ -96,11 +96,7 @@ as strong evidence, not proof):
   it ("faces the ladder, both hands on its side ropes at shoulder height, stepping down rung by rung"); one person at a time.
 - **One extras sheet per faction, and pass only the faction that is in the shot** (crop a combined sheet): the Greek
   soldiers disappeared from the Trojan crowd once only the Trojan crop was passed.
-- A shot can come back shorter than planned even when the cut times are written (6.0 s planned, 3.9 s delivered). Regenerate
-  that shot alone at its exact length (a clip with no cut in it cannot move its cut) and retime the rest in the edit
-  (`setpts` per part, 1.05-1.6x; change speed at a cut or on a static camera).
-- Timing inside a long segment can drift when the shot list is long (a gunshot planned at 11.8 s fired at 8.5 s in two
-  different generations). Put the time in the shot line and, if it must hit a narration word, give that beat its own shot.
+- If timing drifts, inspect the cut and actual speech. Follow [dialogue.md](dialogue.md) and [long-form.md](long-form.md) for repairs. Protect lip sync and preserve the selected cap.
 
 ## Variant — clay + style clip (Happy Wan, MAGI-2)
 
@@ -111,23 +107,17 @@ VIDEO 2 is only a reference for the rendering: flat unshaded characters with thi
 characters from it.
 ```
 
-and change "as in the block-out" to "as in video 1".
+Keep all shot and timing directions tied to video 1.
 
 ## After generation
 
-- Run `assets/scripts/cut_check.py` against the clay cut times; > 0.3 s drift means re-generate or re-time.
+- Run `assets/scripts/cut_check.py` against the clay cut times; review offsets above 0.3 s visually. Check for a fast pan or occlusion before editing.
 - Check one frame per shot side by side with the clay (identity, prop contact, faces). Anything wrong that is also wrong in
   the clay must be fixed in the clay first.
 - Talking shots: zoom on the jaw/beard over a few frames; the outline must stay still.
 
-## Prompt-only lines that still help (when no clay is used)
+## Fallback direction only when the user explicitly requests a prompt without clay
 
 ```
-ANIMATION STYLE: 3D-style character animation rendered as flat 2D cartoon: smooth, volumetric movement (heads and bodies turn
-through space), flat colours and thin hand-drawn ink outlines, faces that keep their shape. CAMERA: long travelling shots inside
-each scene: push in to close-ups, pull back, dolly across foreground objects to reveal the next character; cut only between
-scenes and on sudden action.
+Flat hand-inked 2D animation. Restrained limited animation. Travel smoothly at full frame rate between poses. Settle on each speaker for the line. Keep skull, jaw, nose and hair silhouettes stable. Let pupils and brows lead each reaction. Keep the chin level, shoulders quiet and hands at their established contacts until the scripted action. Give one person at a time a clear gesture, then settle into the next pose. For action, turn and reach with natural weight and smooth arcs. Keep cheek speckles and fine ink strokes attached to the face through turns. Keep each camera move continuous through the reaction.
 ```
-
-Note: an earlier version of this skill asked for stiff, snapping cut-out motion; the user corrected it (the reference motion is
-smooth 3D-like motion drawn flat). Do not ask for snapping puppet motion.

@@ -1,0 +1,31 @@
+{
+  "guard": 0.1,
+  "dialogue": [
+    {
+      "clip": 1,
+      "start": 4.4,
+      "end": 5.25,
+      "speaker": "Dealer in camel",
+      "text": "An official?",
+      "delivery": "low doubtful bass",
+      "after_words": 12,
+      "actual": [
+        4.39,
+        5.26
+      ]
+    },
+    {
+      "clip": 1,
+      "start": 13.9,
+      "end": 14.85,
+      "speaker": "Poisson",
+      "text": "For scrap?",
+      "delivery": "startled whisper",
+      "after_words": 33,
+      "actual": [
+        13.85,
+        14.72
+      ]
+    }
+  ]
+}

@@ -3,13 +3,14 @@
 Studied from the structure of several reference shorts (2026-12-10). Only the *structure* is described here; never copy
 their wording. Write every line yourself.
 
+Plan character lines separately from narrator copy. Use one or two short reactions per dialogue scene when useful. Give each a speaker, voice, delivery, planned start/end in master seconds before segmentation and a visible action. Adjust the proposed times to real VO pauses before the clay. Follow `dialogue.md`.
+
 ## Format
 
-- **Length: 80-120 s** (most around 90-105 s), **~2.4-2.6 spoken words per second** → 200-290 words. A 15 s piece is only a
-  format test, not a real episode.
+- **Length** follows the target chosen in chat. Estimate 2.4–2.6 spoken words per second of available narrator time after subtracting planned dialogue, reactions and pauses. Use fewer beats for short films. Confirm the pacing against the actual VO.
 - One true story about one person (or a small group) with a reversal: survival, revenge, scam, rescue, rise and fall.
-- English, present tense, simple words, sentences of 4-15 words. Narrator voice: calm, slightly dry storyteller.
-- Dialogue: 4-8 short quoted lines acted by character voices (3-10 words each). They give the video its "scene" feel.
+- Use the requested language (English by default), present tense, simple words, sentences of 4-15 words. Narrator voice: calm, slightly dry storyteller.
+- Dialogue: short quoted lines scaled to available time. They give the video its "scene" feel.
 - The person's name and the "famous" link (film, record, title) are held back until the last 15-20 %.
 
 ## Beat structure (share of running time)
@@ -30,7 +31,7 @@ No intro, no "In 1823 there lived...", no call to action, no outro. The first se
 - **Concrete over abstract**: actions, objects, wounds, sums of money, distances, days. Not adjectives about feelings.
 - **One idea per sentence**; a new caption card every 2-3 words reads cleanly when sentences are short.
 - **Pronoun until the reveal**: "he", "the dad", "the boy" — the name lands as a beat ("His name is ...").
-- **Dialogue moves the plot** (a lie, a plea, a threat, a surprise). Never explain in dialogue what the narrator just said.
+- **Dialogue moves the plot** (a lie, a plea, a threat, a surprise). A brief, incredulous echo can convey a reaction. Avoid restating the narration as exposition.
 - **Numbers are hooks**: "200 miles", "6 weeks", "$15,000", "39 days", "400 strangers". Put them in titles too.
 - **The closing line answers the title** (the title asks "why/how", the last line pays it off).
 
@@ -41,13 +42,14 @@ Pattern: *Why / How + paradox* or *superlative + label*, plus one emoji. Example
 
 ## Mapping script → shots
 
-- One **scene** = one place and moment = 10-25 s of narration, covered by 2-5 shots; inside a scene the camera keeps moving
-  and often travels from one subject to the next instead of cutting (see `style.md`, Camera).
-- Fast cuts (1-2 s) only on action beats (a punch, a door bursting, a fall).
+- A scene covers a place and moment. A shot can carry several phrases. Time the camera to the action, including readable reaction holds. Plan generation boundaries separately with [duration.md](duration.md).
+- Use brief inserts for motivated actions or reactions. Keep the mouth visible during spoken words.
 - A dialogue line usually gets a medium close-up of the speaker; the narrator line after it can pull back or move on.
 - Write the script, then mark scene breaks (`// SCENE 2 — the yacht, night`) before planning the clay.
 
 ## Example (original, 92 s, Grace Darling)
+
+This full story demonstrates writing. The 15 s clay starter is a separate camera exercise. Extract quoted character lines into `dialogue_master` before recording the narrator.
 
 ```
 // SCENE 1 — open sea, storm, dawn

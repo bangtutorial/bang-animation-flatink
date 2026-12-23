@@ -1,11 +1,18 @@
-# Clay colour legend: worked example v3 ("Grace Darling")
+# Flatink V4 · clay legend and video prompt examples
 
-The legend of `index.html` (15 s, 9:16, 24 fps, 3 travelling shots). Write one like it for every project as
-`clay/LEGEND.md` before building the clay, then turn it into the marker list of the video prompt.
+Use this file as a guide for each project's `clay/LEGEND.md`. The bundled [starter](index.html) runs Grace Darling. The Eiffel Tower example documents a separate production test. The clay rig is v3 and the drawing and acting guidance is V4.
 
-Preview: `python serve.py` (port 8770 by default) and open `http://127.0.0.1:8770/` (`?t=3.5` holds on that second,
-`?clean=1` hides the HUD). Export: `serve.py` receives frames via `POST /frame?i=N` (written to `frames/f_NNNN.png`),
-then ffmpeg joins them into the silent clay MP4.
+## How to adapt the legend
+
+1. Read [duration](../../references/duration.md) and [dialogue](../../references/dialogue.md). Start with the master shot list and cast. Record colours, real subject names, contacts, entrances, exits, camera landings and voice windows. Each actor needs a distinct marker. Eyes, mouths and costume accents belong to that actor.
+2. Use the locked plan for shot timing. The example clips happen to last 15 s at 24 fps. For a new job use its actual `generate_seconds`. Keep action and speech inside retained `seconds`. Repeat the last quiet frame for any approved padding. Never add a cut inside an unbroken move to fill the cap.
+3. Keep three clocks straight. In the master clay use global seconds. In `chars(t)` and `cam(t)` use seconds since that shot began. In the video prompt use seconds since that clip began, continuing across internal cuts. Subtract the clip offset exactly once. Record master ranges and trim notes outside the copied prompt.
+4. Render one silent, blurred clay MP4 per job and a separate sharp preview with VO and gaps. Inspect the contact sheet and collision report, then get preview approval. Only then write the final prompts. Attach the matching clay first and number only the images in the current job. Use Seedream 5.5 sheets and Muse Video 2.0 unless another model was selected.
+5. Copy only the relevant prompt body. Match the actual ratio, duration, reference order, shot timings, spoken language and delivery. Keep narrator audio and ElevenLabs tags out of the video prompt. A silent camera guide can drive a film with native speech, ambience and effects.
+
+## A · Grace Darling · action and reaction without speech
+
+From the starter directory run `python serve.py 8770` and open `http://127.0.0.1:8770/?t=3.5`. The 720 × 1280 starter has two rooms and three shots. Its `DIALOGUE` array is empty. The open mouth in the pointing gesture is a facial reaction.
 
 | Clay colour | Hex in `index.html` (`M.` key) | Stands for | Reference image |
 |---|---|---|---|
@@ -19,89 +26,90 @@ then ffmpeg joins them into the silent clay MP4.
 | Grey (several shades) | `set`, `setDark`, walls, `sky`, `sea` | the rooms themselves: walls, floor, ceiling beams, shelves and small props, the lamp-room window frames and railing, sky and sea outside | `bg_room.png` / `bg_lamproom.png` |
 | Near-black | `#2a2a2e` (`ink`) | eyes and mouth on the figures (not a subject) | – |
 
-The figures are blocky low-poly stand-ins (cube heads, box limbs, no hand shapes). Their faces are only two eyes and a
-mouth (no brows): they mark gaze direction and expression timing, and the head never changes shape. Characters and camera
-move smoothly, eased, at the full 24 fps.
+| Clip time | Camera and action |
+|---|---|
+| 0–5.70 s | A. Follow Grace down the stairs in a partial orbit. Skim the table edge, rise into a two-shot. William looks up from the book. |
+| 5.70–10.90 s | B. Pull back from William's hands. Swing past the lamp and travel through the gap in the window frames. He points and Grace follows his gaze. |
+| 10.90–13.25 s | C. From outside, push towards Grace. Her eyes narrow, then glance sideways at 12.50 s. |
+| 13.25–13.88 s | Accelerate into the reaction framing and settle. The field of view changes from 39° to 36°. |
+| 13.88–15.00 s | Hold the camera and the facial silhouette until the cut. |
 
-## Shots
+Shot C uses `beatCamera`. Its local arrival times are 0, 2.35 and 2.98 s, with `holdUntil: 4.1`. The last three rows describe one shot. The frame rate stays constant across the rush and hold.
 
-| Time | Shot | Action | Camera |
+### Copy-ready example A
+
+```text
+Vertical 9:16, 15 seconds. Hand-inked 2D historical animation. Fine tapered dark contours, natural proportions, flat clothing colours and softly painted rooms. Keep each face a consistent flat colour under soft frontal light. Preserve faint coral speckles across the cheeks and nose, a few irregular cheek strokes and fine lower-lid ticks through every turn.
+
+Use the silent video only as a camera and staging plan. Match framing, path, lens changes, pace, holds and exact cuts. One marker is one subject. Draw only the marked subjects in their places, with the anatomy and costume of the sheets. Move with natural weight, then hold the pose. Let gaze lead reactions. Keep the jaw stable and resting hands in contact.
+
+Coral marks Grace from image 1 with pinned hair, a wool shawl and long skirt. Blue marks William from image 2 with a beard, sailor's cap and heavy coat. In image 3, purple locates the iron stairs and handrail, orange-brown the wooden table and two chairs, green the open book and teal the arched window. Grey scenery follows the stone room, ceiling beams, shelves and furnishings. In image 4, gold marks one brass lighthouse lamp. The surrounding grey scenery is the window frames, railing, sea and storm sky.
+
+0–5.70 s: orbit down the spiral stairs beside Grace. Drop low past the edge of the table. Rise into a two-shot as she stops by William's chair. He looks up from his book and they exchange small smiles.
+5.70–10.90 s: cut to William's hands tending the lamp. Pull back to reveal Grace, swing around the lamp and slip between the window frames. William turns and points skyward. Grace looks up.
+10.90–15.00 s: cut outside the glass to Grace alone. Push in as her eyes narrow. At 12.50 s she glances aside. At 13.25 s rush closer, settling by 13.88 s. Hold the composition and her expression to the end.
+
+Native sound: footsteps on iron during the descent, soft room tone, wind against glass in the lamp room. No speech, narration, music, captions or overlays.
+```
+
+## B · The Man Who Sold the Eiffel Tower · Part 2 · two native voices
+
+The salon test used a 15 s reference with a single internal cut. In the original 60 s edit this excerpt spans 15–30 s. The following times are local to the excerpt. For example, the first planned line starts at 19.40 s on that master. A different segmentation requires fresh local offsets.
+
+**Attachment order** · silent salon clay, then image 1 Poisson V4, image 2 four dealers V4, image 3 invitation and payment props, image 4 hotel salon. The two sheets used Seedream 5.5. Only the invitation appears from the prop sheet. The host stays off camera and silent.
+
+| Left to right in the wide shot | Colour in this test | Image and identity |
+|---|---|---|
+| 1 | Teal `#46b19d` | Image 2, fourth figure, dark sideburns and oxblood suit |
+| 2 | Purple `#9360ce` | Image 2, first figure, silver hair, spectacles and plum suit |
+| 3 | Coral `#e76c59` | Image 1, André Poisson, green suit and gold bow tie, second speaker |
+| 4 | Ochre `#dac153` | Image 2, second figure, stout dealer in camel with black moustache and goatee, first speaker |
+| 5 | Blue `#5599e7` | Image 2, third figure, ginger hair and slate blue suit |
+
+The five pale yellow papers (`#ffe183`) with red seals (`#c53b32`) sit on the table. Brown (`#bd7843`) locates the furniture and the chandelier frame, with light tips (`#ffe3a6`). Grey and light trim locate the room and closed doors. The seal belongs to the invitation. Do not count it as a sixth invitation.
+
+| Clip time | Direction |
+|---|---|
+| 0–4.25 s | Crane back from the chandelier to reveal five seated men. Push faster towards the dealer in camel. |
+| 4.25–5.34 s | Hold position and lens. Only the dealer in camel speaks at 4.40–5.25 s. |
+| 5.34–8.93 s | Pull out and truck left low over the table past Poisson. Chair creak at 6.70 s. Rush towards the older man's spectacles. |
+| 8.93–9.875 s | Hold his squint. Keep his mouth closed. |
+| 9.875–13.78 s | Hard cut at frame 237 (zero-based) to the bee seal. Paper rustle. Rise and arc into Poisson's face. His eyes glance sideways and return. |
+| 13.78–15.00 s | Hold. Only Poisson speaks at 13.90–14.85 s, then closes his mouth. |
+
+The second shot starts at 9.875 s. Its camera lands at shot-local 3.905 s while Poisson's line remains at clip-local 13.90 s. See [clay mouth beats](../../references/clay-previs.md#dialogue-blocking) for the syllable envelopes. In new projects use the planned cue list and the new cast's exact names.
+
+### Copy-ready example B
+
+```text
+Vertical 9:16, 15 seconds. Paris, 1925. Generate synchronized native audio with exactly two English lines, each spoken once on camera at the indicated time. The silent reference video is a camera and staging plan for framing, timing and lip cues. Match the camera speed, path, lens changes, holds and single cut. One marker is one subject. Draw only the marked subjects in the same places from the supplied images.
+
+Hand-inked 2D TV cartoon. Fine tapered dark outlines, muted coral speckles on cheeks and nose, two fine cheek strokes and tiny lower-lid ticks. Flat skin in soft frontal light. Keep each face and costume consistent. The eyes lead each reaction. Quiet shoulders, hands resting on the table. Only the current speaker articulates, with a stable jaw and head silhouette. Hold each pose while the camera travels.
+
+Exactly five seated adult buyers. The host remains off camera and silent. Left to right: teal marks the man with sideburns in oxblood from image 2, purple the older man with silver hair and spectacles in plum, coral André Poisson from image 1 with chestnut curl, moustache, green suit and gold bow tie, ochre the stout man in camel with a black moustache and goatee, blue the ginger man in slate. The four supporting dealers follow image 2. Five pale yellow markers locate the ivory invitations with red bee seals from image 3. Brown marks the walnut table, chairs and chandelier frame in the painted salon of image 4. Grey locates the walls and closed doors.
+
+0–4.25 s: crane back from the chandelier, reveal all five and accelerate towards the stout dealer in camel.
+4.25–5.34 s: hold the close-up. At 4.40–5.25 s only the dealer in camel asks quietly in a doubtful bass with a subtle French accent, “An official?”
+5.34–9.875 s: pull out, skim the invitations and truck left past Poisson. A chair creaks at 6.70 s. Rush close to the older man's eyes. At 8.93 s settle on his silent squint.
+9.875–13.78 s: hard cut to the bee seal with a paper rustle. Rise and arc towards Poisson. He glances aside and back.
+13.78–15.00 s: hold steady on Poisson in green. At 13.90–14.85 s only Poisson lifts his inner brows and whispers in a softer mid-register voice, startled, with a subtle French accent, “For scrap?” End with his mouth closed.
+
+Quiet hotel ambience throughout. No other voices, external narrator, music, captions or lettering.
+```
+
+### Timing check from the salon test
+
+Example B restates the tested direction with explicit hold boundaries. These timings describe the earlier render and its sync report. A new render needs its own measurements.
+
+| Speaker | Planned | Measured raw speech | After linked picture/audio correction |
 |---|---|---|---|
-| 0-5.7 s | A, living room | Grace (coral) walks down the spiral stairs (purple) and stops beside the chair of William (blue), who sits reading at the table (orange-brown, green book), then looks up and smiles at her | one-shot: ~45° orbit down the stairs with Grace, drops low across the table edge (table in the foreground), rises and pulls back into a two-shot |
-| 5.7-10.9 s | B, lamp room | William tends the big lamp (gold) with Grace beside him, turns away from her, then points at the sky; Grace looks up with him | one-shot: starts close on William's hands at the lamp, pulls back to reveal Grace, swings around the lamp and slips out through a gap in the glass |
-| 10.9-15 s | C, lamp room | Grace at the glass, slowly narrowing her eyes | close-up from outside the glass, slow push-in with a slight drift |
+| Dealer in camel | 4.40–5.25 | 3.765–4.630 | 4.390–5.255 |
+| Poisson | 13.90–14.85 | 13.524–14.380 | 13.899–14.755 |
 
-## Prompt mapping (template v1.3)
+Keep measured `source` and verified `actual` on a separate copy of the locked plan. Use [dialogue and mixing](../../references/dialogue.md) when a take misses a pause. Listen to the final mix. The VO must leave each character's words clear. The editor adds yellow VO captions and white dialogue captions.
 
-This follows `references/prompts-video.md` (template v1.3): the clay is only a **camera and staging plan**, its figures
-and coloured objects are **position markers**, one marker is one subject, and every subject is described from its own
-reference in organic words. References for this example: video = the blurred clay MP4 (see `references/clay-previs.md`);
-images 1 `sheet_grace.png`, 2 `sheet_william.png`, 3 `bg_room.png`, 4 `bg_lamproom.png`; audio = the VO.
+## Before export
 
-```
-Vertical 9:16, 15 seconds. Hand-drawn 2D cartoon animation in flat vector style: flat unshaded colours and thin
-hand-drawn ink outlines, exactly the drawing style of the character sheets (images 1 and 2) and the painted backgrounds
-(images 3 and 4).
-
-How to use the references:
-The reference video is only a camera and staging plan. Take two things from it. First, the camera work: the camera path and
-speed, the framing and shot size of each moment, the lens changes and the timing of every cut. Second, the cast of each shot:
-one marker is one subject. Draw exactly the subjects that have a marker, in the same number, at the same places in the frame
-and moving along the same paths, and nothing that has no marker: no additional people, furniture, lamps or windows.
-The plan carries no information about how anything looks: its grey scenery and coloured stand-in dummies are position
-markers, and none of their shape, colour, surface or pose appears in the film. Everything visible is drawn new from the
-images: the people from the character sheets (images 1 and 2), the living room from image 3, the lamp room and its big
-lamp from image 4. Each person has the anatomy, proportions, face, hands and clothing of their sheet, with rounded organic
-forms, soft cloth folds and expressive acting.
-
-Who the markers stand for:
-- The coral marker is the position of GRACE. She is drawn exactly as image 1: a slim young woman, her hair pinned up in a
-  soft bun, a woollen shawl around her shoulders and a long full skirt that sways as she walks.
-- The blue marker is WILLIAM, drawn exactly as image 2: a broad-shouldered older lighthouse keeper with a full beard, a
-  peaked sailor's cap and a heavy wool coat that hangs below his hips.
-- The gold marker is the one big brass lighthouse lamp of image 4: a tall, rounded lantern of polished brass and glass on a
-  heavy brass base in the middle of the lamp room.
-- The purple marker is the one iron spiral staircase of image 3, winding up around a thin central pole, with a curving
-  handrail.
-- The orange-brown markers are one wooden table and two wooden chairs, no more. William sits on one of the chairs.
-- The green marker is the one open book lying on the table.
-- The teal marker is the one arched window set in the round stone wall of the living room.
-- The grey shapes are the rooms themselves. In the living room: the curved whitewashed stone wall, the ceiling beams, the
-  wall shelves with a telescope, a small wooden case, a coil of rope and a lantern, a small oil lamp and a cup on the
-  table, a sea chest by the wall. In the lamp room: the iron frames of the tall windows around the lamp, the low wall and
-  the railing, and the stormy grey sky and sea outside.
-
-Motion: fluid, full hand-drawn animation; skirts, coats, shawls and hair move softly. The camera is bold and always moving.
-
-Shots (camera and cast exactly as in the plan):
-0-5.7s: one continuous move in the living room. The camera circles down the spiral staircase alongside Grace as she walks
-down at a steady pace, steps off and crosses to stand beside William's chair; it drops low past the edge of the table (in
-the foreground), then rises and pulls back into a two-shot. William sits reading the open book, looks up at Grace and
-smiles; she smiles back. Two people in the shot, no one else.
-5.7-10.9s: one continuous move in the lamp room. Close on William's hands tending the big lamp; the camera pulls back to
-reveal Grace leaning in beside him, swings around the lamp and slips out through a gap in the window frames. William lowers
-his hands, turns away from Grace, then raises his arm and points at the sky; Grace turns and looks up with him. Two people
-in the shot, no one else.
-10.9-15s: close-up of Grace through the glass from outside, slow push-in with a slight drift. She watches the sky and
-slowly narrows her eyes. Only Grace in the shot.
-
-Audio: wind against the glass, footsteps on the iron steps. No narrator, no music. No text or subtitles.
-```
-
-Rules this wording follows (details and test results in `references/prompts-video.md`):
-- Call the clay a "camera and staging plan" and its figures "position markers". Never write "the coral figure is GRACE"
-  or "follow every pose exactly": the model then copies the stand-in's shape and pose.
-- Never write block, block-out, box, blocky, low-poly or "3D-like" anywhere in the prompt, not even in a ban.
-- Describe each character in organic words taken from their own sheet (rounded forms, soft folds, how the cloth hangs).
-- One marker is one subject: give numbers ("one table and two chairs, no more") instead of "many" or "X after X".
-- Name every grey shape that is visible in a shot as the real thing it stands for.
-
-## Clip check (required before export)
-
-Video models copy clay mistakes: in an early test William's head sank into the big lamp, because in the clay it really
-was 11 cm inside the lamp. Before every export, run `clay.clipReport()` in the browser console on the clay page. It tests
-surface points of each character against the big lamp, the lamp-room glass wall, the table and chairs, the living-room
-wall, the stair rail and centre pole, and the other character, on all 360 frames. It must return an empty list (no
-interpenetration deeper than the 12 mm tolerance) before export. Typical fixes: move the figure back from the prop and bend
-the elbows so the hands only touch it, put the two characters on different sides of a prop, raise a seated figure's hips
-onto the seat.
+- Run `clay.clipReport()` on the whole master and fix all intersections beyond the 12 mm tolerance. Include each new prop, wall and actor in the checks. The bundled collision list only covers the lighthouse set.
+- Inspect every shot, the frames around cuts, speaker holds and mouth peaks. For the starter, inspect `clay.sheet([0, 2.4, 5.65, 5.71, 8.3, 10.91, 12.6, 13.88, 14.95])`. Adapt sample times to the current film.
+- Check the actual attachments against the marker list. Avoid geometry terms such as “block”, “box”, “blocky”, “low-poly” and “3D-like” in generation prompts. See [video prompts](../../references/prompts-video.md) for alternatives and [duration planning](../../references/duration.md) for per-job limits.

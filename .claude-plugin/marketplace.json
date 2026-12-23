@@ -1,6 +1,6 @@
 {
   "name": "bang-animation-flatink",
-  "description": "Bang Animation Flatink: flat hand-inked 2D shorts with AI video, steered by a 3D clay previs.",
+  "description": "Flat hand-inked 2D shorts with Seedream 5.5 V4 character sheets and Muse Video 2.0. Restrained acting, travelling cameras, colour-coded clay previews, captions and a production sheet.",
   "owner": {
     "name": "Bang Tutorial"
   },
@@ -9,15 +9,15 @@
       "name": "bang-animation-flatink",
       "source": "./",
       "displayName": "Bang Animation Flatink",
-      "description": "True-story script structure, text-only character sheet and background prompts, a colour-coded three.js clay previs for camera moves, video prompt templates for Seedance 2.0, captions, thumbnails, and a tabbed HTML production sheet for the manual hand-off.",
-      "version": "1.5.1",
+      "description": "Flat hand-inked 2D shorts with Seedream 5.5 V4 character sheets and Muse Video 2.0. Restrained acting, travelling cameras, colour-coded clay previews, captions and a production sheet.",
+      "version": "1.6.0",
       "author": {
         "name": "Bang Tutorial",
         "url": "https://youtube.com/bangtutorial"
       },
       "homepage": "https://github.com/bangtutorial/bang-animation-flatink",
       "license": "MIT",
-      "keywords": ["animation", "ai-video", "seedance", "threejs", "previs", "2d-cartoon", "shorts"]
+      "keywords": ["animation", "ai-video", "seedream", "muse-video", "seedance", "threejs", "previs", "2d-cartoon", "shorts"]
     }
   ]
 }

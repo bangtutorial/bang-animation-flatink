@@ -9,16 +9,17 @@ Tabs whose data is not in the spec yet show a short "opens after ..." note, so t
 spec.json (paths are relative to the spec file):
 {
   "title": "Black Bart",
-  "format": "Short 9:16 · 60 seconds · English narration",
+  "format": "Short 9:16 · English narration",
   "video_title": "He Robbed 28 Stagecoaches And Got Caught By His Laundry",
   "narration_file": "narration.mp3",                      # the name the user sends the audio back under
-  "scenes": [{"tag": "V1 · 0-15 s", "text": "narration ...", "line": "BLACK BART: “Please throw down the box.”"}],
+  "dialogue": [{"clip":1,"speaker":"Black Bart","start":11.2,"end":13.5,"text":"Please throw down the box.","delivery":"polite"}],
+  "scenes": [{"tag": "V1 · 0-15 s", "text": "narration ...", "vo_cues": [{"tag":"curious"}], "line": "BLACK BART: “Please throw down the box.”"}],
   "images_dir": "refs",                                   # where the user's generated images are (once they exist)
-  "images": [{"id": "G1", "title": "Black Bart sheet", "model": "GPT Image 2.6", "size": "16:9 · 2K",
+  "images": [{"id": "G1", "title": "Black Bart sheet", "model": "Seedream 5.5", "size": "16:9 · 2K",
               "file": "sheet_bart.png", "attach": [], "prompt": "..."}],
   "preview": {"file": "clay/preview.mp4",                 # omit until the block-out exists
               "legend": [{"color": "#D9705F", "label": "Black Bart"}]},
-  "video_settings": "Seedance 2.0, fast mode, 720p, 9:16, audio on",
+  "video_settings": "Muse Video 2.0, generate, 720p, 9:16, audio on",
   "videos": [{"id": "V1", "title": "The stagecoach is stopped", "seconds": 15, "range": "0:00-0:15",
               "moves": "Drop from above, wheel ride, whip pan ...",
               "clay": "clay/clay_v1_ref.mp4", "attach": ["sheet_bart.png", "sheet_cast.png"],
@@ -48,7 +49,7 @@ ap.add_argument('--port', type=int, default=8791, help='port of serve_sheet.py, 
 a = ap.parse_args()
 
 base = os.path.dirname(os.path.abspath(a.spec))
-spec = json.load(open(a.spec, encoding='utf-8'))
+spec = json.load(open(a.spec, encoding='utf-8-sig'))
 E = lambda s: html.escape(str(s), quote=True)
 images = spec.get('images', [])
 videos = spec.get('videos', [])
@@ -58,6 +59,36 @@ img_dir = os.path.join(base, spec.get('images_dir', 'refs'))
 has_prompts = bool(videos) and all(v.get('prompt') for v in videos)
 total = sum(int(v.get('seconds', 0)) for v in videos)
 warn = []
+timing = spec.get('timing')
+timing_info = ''
+if timing:
+    from plan_clips import validate
+    try:
+        target, requested, cap = validate(spec)
+    except (KeyError, ValueError, TypeError) as exc:
+        ap.error('Check clip plan: %s' % exc)
+    timing_info = ('<div class="timing"><strong>Adaptive</strong><span>%s</span>'
+                   '<span>Target %d s</span><span>Max per generation %d s</span>' %
+                   (E(timing['model']), target, requested))
+    if cap != requested:
+        timing_info += '<span>Effective limit %d s</span>' % cap
+    if videos:
+        label = 'VO aligned' if spec.get('segmentation') == 'locked' else 'Provisional'
+        timing_info += '<span>%s · %d clips · %s s</span>' % (
+            label, len(videos), ' + '.join(str(v['seconds']) for v in videos))
+    else:
+        timing_info += '<span>Clip lengths pending VO</span>'
+    timing_info += '</div>'
+
+
+def generation_note(v):
+    if not timing: return ''
+    length = v.get('generate_seconds', v['seconds'])
+    note = v.get('range', '')
+    if length != v['seconds']:
+        note += ' · Generate %d s, retain the first %d s' % (length, v['seconds'])
+    return note
+
 
 
 def data_uri_image(path):
@@ -102,19 +133,60 @@ for v in videos:
             warn.append('image not found in %s: %s' % (spec.get('images_dir', 'refs'), f))
 
 # ---------------------------------------------------------------- panels
+def cue_text(number, by_scene=False):
+    rows = []
+    for c in spec.get('dialogue', []):
+        if (c.get('scene', c['clip']) if by_scene else c['clip']) == number:
+            prefix = 'V%d · ' % c['clip'] if timing and by_scene else ''
+            rows.append(prefix + '%.2f–%.2f s · %s · “%s” · %s' % (
+                c['start'],c['end'],c['speaker'],c['text'],c.get('delivery','')))
+    return ' / '.join(rows)
+
+
+def narration_v4(scene, number):
+    """Insert delivery cues without changing the spoken words or including character lines."""
+    text = scene['text']
+    if not text.strip():
+        return text
+    cues = scene.get('vo_cues')
+    if cues is None:
+        cues = [{'tag': 'curious' if number == 1 and '?' in text else 'calmly'}]
+    output, cursor = [], 0
+    for cue in cues:
+        tag = cue['tag'].strip()
+        if not tag or any(ch in tag for ch in '[]\r\n'):
+            raise ValueError('Scene %d: use a plain vo_cues tag without brackets' % number)
+        before = cue.get('before')
+        pos = text.find(before, cursor) if before else (0 if not output else -1)
+        if pos < 0:
+            raise ValueError('Scene %d: use an exact phrase in narration order for vo_cues.before: %r' % (number, before))
+        end = pos + len(before or '')
+        output.extend((text[cursor:pos], '[' + tag + '] ', text[pos:end]))
+        cursor = end
+    return ''.join(output) + text[cursor:]
+
+
 def panel_script():
     rows = ''.join(
-        '<div class="scene"><span class="tag">%s</span><div class="scene-body"><div class="narr">%s</div>%s</div></div>' % (
-            E(s.get('tag', '')), E(s['text']),
-            '<div class="line">%s</div>' % E(s['line']) if s.get('line') else '')
-        for s in scenes)
+        '<div class="scene"><span class="tag">%s</span><div class="scene-body"><div class="narr" data-v4="%s">%s</div>%s</div></div>' % (
+            E(s.get('tag', '')), E(narration_v4(s, num)), E(s['text']),
+            '<div class="line">%s</div>' % E(cue_text(num, True) or s.get('line')) if cue_text(num, True) or s.get('line') else '')
+        for num,s in enumerate(scenes,1))
     narration = '\n\n'.join(s['text'] for s in scenes)
     return '''<h2>Step 1 · Script</h2>
-<p class="lead">This is the narration for the whole video, one block per clip. A line in a yellow box is spoken by a character:
+<p class="lead">This is the narration for the whole video, one block per scene. A line in a yellow box is spoken by a character:
 the video model voices it, so leave it out of your recording. Record it or run it through a text-to-speech tool, then send
 the audio file to the chat as <code>%s</code>.</p>
 <div class="card">
 <div class="k">Video title</div><div class="vtitle">%s</div>
+<div class="vo-format">
+<label for="vo-format">Narration format</label>
+<select id="vo-format" autocomplete="off">
+<option value="standard" selected>Standard</option>
+<option value="v4">ElevenLabs v4</option>
+</select>
+<span class="small soft" id="vo-hint" aria-live="polite">Plain narration without voice tags.</span>
+</div>
 %s
 <button class="btn" data-copy-text="%s">Copy narration</button>
 </div>''' % (E(spec.get('narration_file', 'narration.mp3')), E(spec.get('video_title', spec['title'])), rows, E(narration))
@@ -149,13 +221,13 @@ def panel_preview():
     legend = ''.join('<span class="leg"><i style="background:%s"></i>%s</span>' % (E(x['color']), E(x['label']))
                      for x in preview.get('legend', []))
     rows = ''
-    for v in videos:
+    for num,v in enumerate(videos,1):
         csrc, ok = media_src(v['clay']) if v.get('clay') else ('', False)
         thumb = '<video class="clip-thumb" muted playsinline preload="metadata" src="%s#t=1"></video>' % E(csrc) if ok and not a.inline_media \
             else ('<video class="clip-thumb" muted playsinline preload="metadata" src="%s"></video>' % E(csrc) if ok else '<span class="clip-thumb"></span>')
         rows += '''<div class="clip">%s<div class="clip-body"><div class="clip-head"><span class="chip">%s</span>
 <span class="clip-title">%s</span><span class="tag">%s</span></div><div class="moves">%s</div></div></div>''' % (
-            thumb, E(v['id']), E(v['title']), E(v.get('range', '%s s' % v.get('seconds', ''))), E(v.get('moves', '')))
+            thumb, E(v['id']), E(v['title']), E(v.get('range', '%s s' % v.get('seconds', ''))), E(' · '.join(filter(None,[v.get('moves',''), cue_text(num)]))))
     return '''<div class="row-head"><h2>Step 3 · Preview</h2><span class="count">%d clips · %d s</span></div>
 <p class="lead">Watch the block-out before any video is generated. It fixes the camera, the cuts and the timing of every
 clip, played with your narration. The grey world and the coloured figures are only markers; the look comes from your images.</p>
@@ -177,7 +249,7 @@ def panel_videos():
         return locked(4, 'Videos', 'This step opens after you approve the preview.')
     bar = ''.join('<div style="flex:%d 1 0">%s · %d s</div>' % (int(v['seconds']), E(v['id']), int(v['seconds'])) for v in videos)
     cards = ''
-    for v in videos:
+    for num,v in enumerate(videos,1):
         csrc, ok = media_src(v['clay'])
         cname = os.path.basename(v['clay'])
         tiles = '''<button class="tile" draggable="true" data-copy-file="%s" data-path="%s" data-name="%s"><span class="thumb"><video muted loop playsinline preload="metadata" src="%s"></video>
@@ -197,8 +269,8 @@ def panel_videos():
 <pre tabindex="0">%s</pre>
 <div class="actions"><button class="btn" data-copy-prev>Copy prompt</button>
 <span class="small"><span class="k">Save the result as </span><code>%s</code></span></div>
-</article>''' % (E(v['id']), E(v['title']), int(v['seconds']), tiles,
-                 '<p class="small soft">%s</p>' % E(v['note']) if v.get('note') else '', E(v['prompt']), E(v.get('out', '')))
+</article>''' % (E(v['id']), E(v['title']), int(v.get('generate_seconds',v['seconds'])), tiles,
+                 '<p class="small soft">%s</p>' % E(' · '.join(filter(None,[generation_note(v),v.get('note'), 'Native audio ON · '+cue_text(num) if cue_text(num) else '']))) if generation_note(v) or v.get('note') or cue_text(num) else '', E(v['prompt']), E(v.get('out', '')))
     return '''<div class="row-head"><h2>Step 4 · Videos</h2><span class="count">%d clips</span></div>
 <p class="lead">Generate %d clips with the same settings: %s. Attach the references in the order shown, because the prompt
 calls the images by number. Click a reference to copy it, then paste it into your video tool with Ctrl+V. You can also
@@ -245,6 +317,8 @@ code{font-size:.9em;overflow-wrap:anywhere}
 .head{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;justify-content:space-between}
 .eyebrow{font-size:13px;font-weight:500;letter-spacing:.08em;color:var(--mute);margin-bottom:10px}
 .fmt{color:var(--mute);margin-top:10px}
+.timing{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--soft);padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.timing strong{color:var(--ink)}
 .stats{display:flex;gap:12px;flex-wrap:wrap}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px;min-width:96px}
 .stat b{display:block;font:700 26px var(--head)}.stat span{font-size:13px;color:var(--mute)}
@@ -271,6 +345,12 @@ justify-content:center;font:700 14px var(--head)}
 .scene{display:flex;flex-wrap:wrap;gap:8px 16px;border-top:1px solid var(--line);padding-top:14px}
 .tag{font-size:13px;font-weight:500;color:var(--mute)}.scene .tag{flex:0 0 104px;padding-top:3px}
 .scene-body{flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.vo-format{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.vo-format label{font-weight:600;font-size:15px}
+.vo-format select{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:9px 14px;cursor:pointer}
+.vo-format select:focus-visible{outline:2px solid #3366ae;outline-offset:2px}
+.vo-format .small{flex:1 1 220px}
+.narr{white-space:pre-wrap;overflow-wrap:anywhere}
 .narr{font-size:17px;line-height:1.55}
 .line{align-self:flex-start;background:var(--mark);border-radius:8px;padding:6px 10px;font-size:15px}
 .btn{align-self:flex-start;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);
@@ -294,8 +374,8 @@ background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12p
 .clip-title{font:700 17px var(--head)}.moves{font-size:14px;line-height:1.45;color:var(--soft)}
 .dark{background:var(--ink);color:#fff;border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
 .dark code{background:var(--dark2);border-radius:6px;padding:3px 8px}.dark .small{color:#D5D9E0}
-.bar{display:flex;gap:4px;height:48px;font-size:clamp(10px,2.9vw,14px);font-weight:500}
-.bar div{min-width:0;overflow:hidden;white-space:nowrap;background:var(--ink);color:#fff;border-radius:8px;display:flex;
+.bar{display:flex;flex-wrap:wrap;gap:4px;min-height:48px;font-size:clamp(10px,2.9vw,14px);font-weight:500}
+.bar div{min-height:44px;min-width:84px;overflow:hidden;white-space:nowrap;background:var(--ink);color:#fff;border-radius:8px;display:flex;
 align-items:center;justify-content:center}.bar div:nth-child(even){background:var(--soft)}
 .secs{margin-left:auto;color:var(--mute);font-size:15px}.secs b{font:700 30px/1 var(--head);color:var(--ink)}
 .tiles{display:flex;flex-wrap:wrap;gap:10px}
@@ -343,6 +423,23 @@ document.querySelectorAll('[data-copy-file]').forEach(function (t) {
 });
 function flash(el, text) { const old = el.dataset.label || el.textContent; el.dataset.label = old; el.textContent = text;
   clearTimeout(el._t); el._t = setTimeout(function () { el.textContent = old; }, 1800); }
+const voFormat = document.getElementById('vo-format');
+const voButton = voFormat.closest('.card').querySelector('[data-copy-text]');
+const voRows = Array.from(voFormat.closest('.card').querySelectorAll('.narr'));
+const plainVO = voRows.map(row => row.textContent);
+function updateVO() {
+  const tagged = voFormat.value === 'v4';
+  voRows.forEach((row, i) => { row.textContent = tagged ? row.dataset.v4 : plainVO[i]; });
+  voButton.dataset.copyText = voRows.map(row => row.textContent).join(String.fromCharCode(10, 10));
+  document.getElementById('vo-hint').textContent = tagged
+    ? 'Copy narration includes the [voice tags] shown below.'
+    : 'Plain narration without voice tags.';
+  clearTimeout(voButton._t);
+  voButton.textContent = 'Copy narration';
+}
+voFormat.value = 'standard';
+voFormat.addEventListener('change', updateVO);
+updateVO();
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch (e) {
     const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -404,13 +501,14 @@ page = '''<!doctype html>
 <div class="page">
 <header class="head"><div><div class="eyebrow">PRODUCTION SHEET</div><h1>%s</h1><div class="fmt">%s</div></div>
 <div class="stats">%s</div></header>
+%s
 <nav class="tabs" role="tablist" aria-label="Steps">%s</nav>
 %s
 </div>
 <script>%s</script>
 </body>
 </html>
-''' % (E(spec['title']), CSS, E(spec['title']), E(spec.get('format', '')), stats, tab_html, panel_html, JS)
+''' % (E(spec['title']), CSS, E(spec['title']), E(spec.get('format', '')), stats, timing_info, tab_html, panel_html, JS)
 
 open(a.out, 'w', encoding='utf-8').write(page)
 for w in warn:

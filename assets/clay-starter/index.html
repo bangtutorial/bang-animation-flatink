@@ -20,7 +20,7 @@
   flatink clay previs, worked example v3: "Grace Darling", 15 s, 9:16 (720 x 1280), 24 fps.
   Rendered to a silent MP4, it is the VIDEO REFERENCE for camera moves and staging (see README.md and LEGEND.md).
   - 3 travelling shots, cuts only between them: A 0-5.7 s (spiral stairs -> table, two-shot), B 5.7-10.9 s (big lamp ->
-    window, William points at the sky), C 10.9-15 s (close-up of Grace through the glass, slow push-in).
+    window, William points at the sky), C 10.9-15 s (close-up through the glass, glance, rush and hold from 13.88 s).
   - Colour-coded: the sets are untextured grey clay; every character or object that has its own reference image has its
     own colour (Grace coral, William blue, big lamp gold, spiral stairs purple, table & chairs orange-brown, book green,
     arched window teal). The legend is in LEGEND.md.
@@ -381,6 +381,53 @@ const mix = (a, b, s) => a.map((v, i) => lerp(v, b[i], s));
 const easeIO = (u) => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
 
 // camera path: keys {t, pos, tgt} joined by a Catmull-Rom spline; the shot time is eased at the start & end
+// Cue times are local to a clip. Pass master time minus the segment offset.
+function beatCamera(keys, t) {
+  // Each key specifies arrival time, camera, target, FOV and optional departure time.
+  if (!keys.length) throw Error('Missing camera keys');
+  for (let i=0;i<keys.length;i++){
+    const a=keys[i], b=keys[i+1], leave=a.holdUntil ?? a.t;
+    if (leave<a.t || (b && leave>=b.t)) throw Error('Overlapping camera beats');
+    if (!b || t<=leave) return {pos:V(...a.pos), tgt:V(...a.tgt), fov:a.fov ?? 40};
+    if (t<b.t) {
+      const u=(t-leave)/(b.t-leave);
+      const e=b.ease==='rush' ? 1-(1-u)**3 : b.ease==='truck' ? u : (1-Math.cos(Math.PI*u))/2;
+      return {pos:V(...a.pos).lerp(V(...b.pos),e),tgt:V(...a.tgt).lerp(V(...b.tgt),e),
+              fov:lerp(a.fov ?? 40,b.fov ?? 40,e)};
+    }
+  }
+}
+function glance(t,start,end,amount,travel=.1){
+  const d=Math.min(travel,(end-start)/2);
+  if(d<=0)throw Error('Invalid glance window');
+  return amount*(ease(clamp01((t-start)/d))-ease(clamp01((t-end+d)/d)));
+}
+function speak(actor, t, cues) {
+  // Call after posing all actors. A missing cue closes the mouth, including on seeks.
+  const cue=cues.find(c=>c.speaker===actor && t>=c.start && t<c.end);
+  if(!cue) return {mouth:'closed',open:0};
+  const beats=cue.beats ?? [[cue.start,(cue.start+cue.end)/2,cue.end]];
+  let open=0;
+  for (const [a,m,b] of beats) {
+    if(!(cue.start<=a && a<m && m<b && b<=cue.end)) throw Error('Syllable outside '+actor+' cue');
+    if(t>=a && t<b) open=Math.max(open,ease(clamp01(t<m?(t-a)/(m-a):(b-t)/(b-m))));
+  }
+  return {mouth:open>.04?'O':'closed',open};
+}
+// Empty in the original demonstration. Use the character keys below for this cast.
+const DIALOGUE = [];
+function applySpeech(cast,t,cues){
+  if(!cues.length)return;
+  for(const [name,person] of Object.entries(cast)){
+    const pose=speak(name,t,cues);
+    person.mouthO.visible=pose.mouth==='O';
+    person.mouthS.visible=!person.mouthO.visible;
+    person.mouthO.scale.y=.6+.9*pose.open;
+    person.mouthS.scale.set(.8,.35,1);
+  }
+}
+
+
 function camPath(keys, t, fov = 40) {
   const P = new THREE.CatmullRomCurve3(keys.map((k) => V(...k.pos)), false, 'centripetal');
   const T = new THREE.CatmullRomCurve3(keys.map((k) => V(...k.tgt)), false, 'centripetal');
@@ -482,20 +529,21 @@ const SHOTS = [
       ], t);
     } },
   { id: 'C close-up: Grace at the glass', a: 10.9, b: 15.0, set: 'lamp',
-    note: 'from outside the glass, slow push-in with a slight drift; Grace slowly narrows her eyes',
+    note: 'from outside the glass, push in, glance, rush and hold for the reaction',
     chars(t) {
       grace.root.visible = true; will.root.visible = false;
       const A = 10 * Math.PI / 180, gp = V(1.95 * Math.sin(A), 0, 1.95 * Math.cos(A));
       const n = tr(t, 0.8, 0.7, 0, 1);
-      grace.pose({ x: gp.x, z: gp.z, yaw: A + tr(t, 0, 4.1, 0.12, -0.05), lid: lerp(0, 0.55, n), mouth: 'closed',
-        gaze: [0.15, 0], hp: tr(t, 0, 4.1, 0.05, -0.05), arms: { L: [0.05, 0.1, -0.4], R: [0.05, 0.1, -0.4] } });
+      grace.pose({ x: gp.x, z: gp.z, yaw: A + tr(t, 0, 2.98, 0.12, -0.05), lid: lerp(0, 0.55, n), mouth: 'closed',
+        gaze: [0.15+glance(t,1.6,2.45,-.35), 0], hp: tr(t, 0, 2.98, 0.05, -0.05), arms: { L: [0.05, 0.1, -0.4], R: [0.05, 0.1, -0.4] } });
     },
     cam(t) {
       const A = 10 * Math.PI / 180, head = V(1.95 * Math.sin(A), 1.47, 1.95 * Math.cos(A));
       const T0 = 0;                                    // time local to the shot
-      const a = A + lerp(-0.03, 0.03, ease(clamp01((t - T0) / 4.1)));
-      const r = lerp(3.35, 2.95, ease(clamp01((t - T0) / 4.1)));
-      return { pos: V(r * Math.sin(a), 1.5, r * Math.cos(a)), tgt: head.clone().add(V(0, -0.1, 0)), fov: 40 };
+      const target=head.clone().add(V(0,-.1,0)).toArray();
+      const key=(t,r,offset,fov)=>({t,pos:[r*Math.sin(A+offset),1.5,r*Math.cos(A+offset)],tgt:target,fov});
+      return beatCamera([key(0,3.35,-.03,40),key(2.35,3.14,0,39),
+        {...key(2.98,2.95,.03,36),ease:'rush',holdUntil:4.1}],t);
     } },
 ];
 
@@ -509,6 +557,7 @@ function setTime(t) {
   lamp.visible = s.set === 'lamp';
   grace.root.visible = true; will.root.visible = true;
   s.chars(Math.max(0, lt));            // v2: characters move smoothly on every frame (not on 2s)
+  applySpeech({Grace:grace,William:will},t,DIALOGUE);
   const c = s.cam(lt);
   camera.position.copy(c.pos); camera.lookAt(c.tgt);
   camera.fov = c.fov; camera.updateProjectionMatrix();
@@ -629,7 +678,7 @@ function sheet(times, cols = 5) {
     g.fillStyle = '#ff0'; g.font = 'bold 13px sans-serif'; g.fillText(t.toFixed(1) + 's', (i % cols) * tw + 4, Math.floor(i / cols) * th + 15); });
 }
 
-window.clay = { sheet, _cam: camera, _grace: grace, _will: will, _rail: RAIL_PTS, _body: bodyMeshes, _inside: insideDepth, _scene: scene, clipReport, clipFrame, setTime: (t) => { playing = false; cur = t; setTime(t); }, FPS, DUR, W, H, canvas: renderer.domElement };
+window.clay = { beatCamera, glance, speak, dialogue:DIALOGUE, sheet, _cam: camera, _grace: grace, _will: will, _rail: RAIL_PTS, _body: bodyMeshes, _inside: insideDepth, _scene: scene, clipReport, clipFrame, setTime: (t) => { playing = false; cur = t; setTime(t); }, FPS, DUR, W, H, canvas: renderer.domElement };
 </script>
 </body>
 </html>

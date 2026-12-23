@@ -1,11 +1,11 @@
 # Camera vocabulary
 
-In this style the characters move little; the **camera does the work**. Every shot is one named move with numbers, and a
-15 s segment should use **at least four different moves** (never the same move twice in a row). The moves below are built
-in the clay (three.js) and then described with the same words in the video prompt's shot list.
+A single shot can combine several camera moves and a deliberate hold. Name each move and time the landings in the clay. Describe the same moves in clip-local seconds after approval. Compare the two examples in [LEGEND.md](../assets/clay-starter/LEGEND.md).
 
 The numbers are starting values from our own tests (Grace Darling, Petrov, Trojan Horse, Black Bart) and from common
 2.5D camera presets; `r` = camera distance to the subject (m), `el` = camera elevation (m), durations at 1x speed.
+
+For short caps, distribute camera variety across the sequence. Scale the number of moves and length of travelling shots to available time. Preserve readable speaker holds and keep every generation boundary on a safe shot cut.
 
 ## Basic moves
 
@@ -19,8 +19,8 @@ The numbers are starting values from our own tests (Grace Darling, Petrov, Troja
 | Pedestal up / down | Camera rises / sinks straight, aim level | `el` change 1.5-3 m | "the camera rises …" |
 | Crane up / down | Rise/sink combined with a push or pull | `el` 2 → 8 while `r` grows | "crane shot rising over …" |
 | Drop from above | Starts high (top-down) and falls to eye level | `el` 30 → 1, `r` 20 → 3 over 2.4 s, ease-out | "the camera drops out of the sky toward …" |
-| Orbit | Circles the subject at constant height | 90-180° over 4-6 s; 360° only for a held moment | "orbits around him" |
-| Spiral push-in / spiral up | Orbit + push (or + rise) | angle +200°, `r` 6.5 → 4.5, `el` 0.5 → 6 over 3 s | "spirals up around him" |
+| Orbit | Circles the subject at constant height | 30–90° over 2–5 s | "orbits around him" |
+| Spiral push-in / spiral up | Orbit + push (or + rise) | angle +60°, `r` 6.5 → 4.5, `el` 0.5 → 6 over 3 s | "spirals up around him" |
 | Low angle hero | Camera at knee height looking up | `el` 0.3-0.5, pitch +0.4 | "low hero angle from the ground" |
 | Dutch tilt | Camera rolled | roll 0.25-0.35 rad (15-20°) | "a tilted, off-balance angle" |
 | Whip orbit / whip pan | Very fast turn of the aim (motion blur) to the next subject | 0.3 s, cubic in-out; reads almost as a cut | "a fast whip pan to …" |
@@ -48,7 +48,7 @@ The numbers are starting values from our own tests (Grace Darling, Petrov, Troja
 
 ## Rules
 
-- **At least four different moves per 15 s**, mixed shot sizes (wide, medium, close, extreme close), and no move twice in a row.
+- Aim for four distinct moves over about 15 s when the action permits. Vary framing from wide to extreme close-up. Protect the speaking hold even in short jobs.
 - **Name the move in the shot list** with the same words as the table ("a fast whip pan to the boulder", "a sudden crash zoom
   onto his face"); the clay carries the exact timing, the words make the model commit to the move.
 - **Easing carries the feel**: `sine.inOut` for calm pushes, `power2.in` when the move should hit (accelerate into the eye),
@@ -62,6 +62,23 @@ The numbers are starting values from our own tests (Grace Darling, Petrov, Troja
 
 ## Clay helper
 
-The worked example (`assets/clay-starter`) keeps `camRig` for spline paths. For the moves above, use per-shot functions that
+The worked example (`assets/clay-starter`) keeps `camPath` for spline paths. For the moves above, use per-shot functions that
 return `{pos, tgt, fov, roll}` and apply `camera.rotateZ(roll)` after `lookAt`. The 45 s western test (Black Bart)
 used all of these in one clay: crane, wheel ride, whip pan, crash zoom, Dutch, orbit, spiral, telephoto, truck and dolly zoom.
+
+## Camera beats and speaker holds
+
+Plan a travelling master shot with a change of speed, an occluding foreground layer and a reaction close-up. Use a meaningful extreme insert (eyes, hands, seal) before revealing the next speaker. Alternate slow tracking with a short acceleration and a stable landing. Leave two or three frames of quiet on each side of speech where the gap permits. Never cover the speaking mouth. Look for perspective changes between foreground and background. Do not cut mechanically on every line.
+
+Use `beatCamera(keys, t)` in the starter for exact cue timing. Keys are in shot-local seconds. `holdUntil` freezes position, target and lens until departure. The next key selects sine easing by default, `rush` for a fast arrival with a soft stop, or `truck` for constant travel. Use `camPath` for continuous curved moves away from timed holds. Check the sightline along the entire path. Adapt these example coordinates to your set.
+
+```js
+return beatCamera([
+  {t:0, pos:[0,2.84,7.75], tgt:[0,1.35,0], fov:55},
+  {t:3.5, pos:[1.31,1.39,2.74], tgt:[.98,1.22,0], fov:45},
+  {t:4.25, pos:[1.04,1.39,1.34], tgt:[.84,1.305,.02], fov:40, ease:'rush', holdUntil:5.34},
+  {t:6.38, pos:[.57,1.07,2.35], tgt:[.49,1.11,.14], fov:48}
+], t);
+```
+
+Allow purposeful holds inside travelling shots. See `dialogue.md` for the full 15 s example.

@@ -4,15 +4,15 @@
 
 # Bang Animation Flatink
 
-**An agent skill for narrated 2D shorts in a flat, hand-inked cartoon look, made with AI video and steered by a 3D clay previs.**
+**An agent skill for narrated 2D shorts in a flat, hand-inked cartoon look, made with Seedream 5.5 and Muse Video 2.0 and steered by a 3D clay previs.**
 
-[![Version](https://img.shields.io/badge/version-1.5.1-c8902e?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.6.0-c8902e?style=flat-square)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3fa34d?style=flat-square)](LICENSE)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-1c2a4a?style=flat-square)](#install)
 [![three.js](https://img.shields.io/badge/three.js-r187-000000?style=flat-square)](https://threejs.org)
-[![Video model](https://img.shields.io/badge/video-Seedance%202.0-6b4bd8?style=flat-square)](#requirements)
+[![Video model](https://img.shields.io/badge/video-Muse%20Video%202.0-6b4bd8?style=flat-square)](#requirements)
 
-Vertical 9:16 true-story Shorts, 15 seconds to 2 minutes. You send a story idea, approve the script, record the narration,
+Vertical 9:16 true-story Shorts, preset or custom duration. You send a story idea, approve the script, record the narration,
 and get a film whose camera moves were planned in 3D instead of guessed from a prompt.
 
 <img src="docs/hero.jpg" alt="Frames from two 45-second test films made with the skill" width="100%">
@@ -45,26 +45,25 @@ So this skill splits the work:
 1. **3D decides the camera and the staging.** A colour-coded clay block-out in three.js holds every move, framing, cut,
    position and timing, locked to the narration. Each character and each important prop has its own colour.
 2. **The AI decides the look.** Text-only character sheets and painted backgrounds give the flat hand-inked style.
-3. **The prompt maps colours to references**, as markers on a staging plan, so the model keeps the clay's camera and
-   cast but never its boxy shapes.
+3. **The prompt maps colours to references** and directs acting, local camera beats, dialogue and sound. See [two worked V4 examples](assets/clay-starter/LEGEND.md).
 
-In the tests Seedance 2.0 matched every cut of the clay within ±0.04 s and kept the characters' identities. With prompts
+In the original lighthouse test Seedance 2.0 matched every cut of the clay within ±0.04 s and kept the characters' identities. With prompts
 alone, orbits and camera moves never came out right.
 
 ## What you get
 
-- **Script structure** for 80-120 s true-story shorts: cold-open hook, stakes, escalation with short acted lines, a late
+- **Script structure** for true-story shorts at the selected duration: cold-open hook, stakes, escalation with short acted lines, a late
   name reveal and an ironic closing line. Narration first: the voice-over is settled before any picture is made.
 - **The look written down**: one flat skin colour, thin slightly wobbly ink lines, hatched blush and tiny ink texture
-  marks, caricatured faces, one proportion system per cast, painted atmospheric backgrounds.
-- **Character sheet and background templates** that work from text only, with the version history of what broke and why.
+  marks, natural proportions and held reactions, one proportion system per cast, painted atmospheric backgrounds.
+- **Character sheet and background templates** that work from text only, with a history of earlier templates.
 - **Clay previs starter** (three.js, runs offline): colour legend, blocky stand-ins, smooth eased motion, travelling
   one-shots, an automatic interpenetration check over every frame, contact sheets and frame export.
 - **Camera vocabulary** with numbers: push-in, crane, whip pan, crash zoom, dolly zoom, Dutch angle, orbit, spiral,
   truck parallax, extreme push-in to the eye, and rules for 9:16.
-- **Video prompt templates** for Seedance 2.0 (clay as a camera and staging plan), with Happy Wan and MAGI-2 variants and a
+- **Video prompt templates** for Muse Video 2.0 (clay as a camera and staging plan), with Happy Wan and MAGI-2 variants and a
   measured model comparison.
-- **Long videos** split into clips of up to 15 s at scene cuts, with continuity rules.
+- **Adaptive clips** follow scene cuts and the measured VO. Choose the total (30/60/90/120 s or custom) and the generation cap (5/10/15/30/45 s or custom) in chat. See [duration planning](references/duration.md).
 - **Thumbnails**: close-up poster layout with the title partly behind the head, rendered by the image model.
 - **Finishing scripts**: word timings (Whisper), clay packaging, clip assembly with narration and ducking, 2-3 word pop
   captions, loudness to -14 LUFS, and a cut-timing check against the clay.
@@ -72,15 +71,14 @@ alone, orbits and camera moves never came out right.
 
 ## How a film is made
 
-The skill runs in two modes. **Connected**: a media connector is available and the agent generates (it asks before every
-paid generation). **Manual hand-off**: you generate in your own tools and the agent does everything that is writing or code.
+The skill runs in two modes. **Connected**: a media connector is available and the agent generates (it checks the quote and existing approval before submission). **Manual hand-off**: you generate in your own tools and the agent does everything that is writing or code.
 
 | # | You | The agent |
 |---|---|---|
-| 1 | send a story idea and a length | writes the script, splits it into clips, writes every image prompt, builds the production sheet |
-| 2 | record the narration, generate the images, send them back | checks the images, times the words, builds the clay previs on the narration, runs the clip check |
+| 1 | choose the total and per-job ceiling | writes the script, proposes provisional cuts, writes every image prompt, builds the production sheet |
+| 2 | record the narration, generate the images, send them back | checks images, locks safe cuts on the measured narration, builds the clay, runs the clip check |
 | 3 | watch the clay preview and approve it (or ask for changes) | writes one video prompt per clip with the references to attach |
-| 4 | generate the clips and send them back | checks each clip, joins them, lays the narration, burns the captions, delivers the final MP4 |
+| 4 | generate the clips and send them back | checks native speech and effects, joins clips, fits VO into pauses, burns captions, delivers the final MP4 |
 
 ## Gallery
 
@@ -116,7 +114,7 @@ itself is copied (through the small local `serve_sheet.py`), ready to paste into
 
 > *"Make a 45-second flatink short about the con man who sold the Eiffel Tower. I'll generate the images and clips myself."*
 
-The agent answers with the script and the image prompts. Record the narration, generate the images, send them back, approve
+The agent asks for missing duration choices, then provides the script and image prompts. Record the narration, generate the images, send them back, approve
 the clay preview, generate the clips from the prompts on the sheet, and send them back for the final cut.
 
 ## Install
@@ -148,8 +146,8 @@ git clone https://github.com/bangtutorial/bang-animation-flatink
 
 | To... | You need |
 |---|---|
-| Generate the pictures | an image model; the templates were tuned on GPT Image 2.6 (sheets) and Seedream 5.5 (thumbnails) |
-| Generate the clips | a video model that takes a reference video; Seedance 2.0 is the default (fast mode is enough) |
+| Generate the pictures | Seedream 5.5 · 2K, V4 lead and group sheets, props, painted settings and posters |
+| Generate the clips | Muse Video 2.0 with the clay reference and numbered images. Seedance 2.0 Fast is an alternative. |
 | Record the narration | any TTS (ElevenLabs or other) or your own voice |
 | Build and export the clay | Python 3 and Chrome, Edge or Chromium |
 | Time, assemble and caption | Python 3 with numpy and Pillow, ffmpeg, `pip install openai-whisper` |

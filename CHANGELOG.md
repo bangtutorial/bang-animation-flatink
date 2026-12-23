@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.6.0 — 2026-12-24
+
+**New default models and look (V4).** Sheets, props and backgrounds use Seedream 5.5 with shorter text-only templates:
+natural proportions around seven heads tall, flat skin, faint coral cheek speckles, fine tapered ink strokes. Clips use
+Muse Video 2.0 with a matching V4 camera and acting prompt; Seedance 2.0 Fast stays as the alternative. Acting is more
+restrained: held poses, eyes and brows lead a reaction, the camera travels between them.
+
+**Duration choices and adaptive clips.** The skill asks for the total length and the longest single generation, and the new
+`plan_clips.py` splits the film at safe cuts on the measured narration (`references/duration.md`). `clay_package.py`,
+`build_sheet.py` and `assemble.py` read that plan.
+
+**Character dialogue.** `dialogue_sync.py` reserves gaps in the narration for spoken lines, `retime_dialogue.py` corrects a
+line that arrives early or late together with its picture, and `assemble.py --dialogue` mixes the voices without overlap,
+with white captions for characters (`references/dialogue.md`). The clay starter gained `beatCamera`, `glance` and timed
+mouth movement.
+
+**Production sheet.** The Script tab can show and copy the narration as plain text or with ElevenLabs v4 delivery tags; the
+page also shows the chosen durations and each character line with its time.
+
+**Clay legend rewritten.** `LEGEND.md` now explains how to adapt it to a new film and carries two copy-ready V4 prompts: one
+scene without speech and one with two spoken lines, with the timing measured in that test.
+
 ## 1.5.1 — 2026-12-20
 
 **Video tiles copy, never download.** In the production sheet a click on a clay clip now only copies the video file to
