@@ -51,8 +51,39 @@ def clock(t):
     return f'{t//60:02d}:{t%60:02d}'
 
 
+def flat(text):
+    return re.sub(r'\W+', ' ', text).strip().casefold()
+
+
+def check_voices(spec):
+    """Characters speak by default. Only an explicit narration_only: true makes a film without lines.
+
+    Returns a note when the film has fewer lines than the default, else None.
+    """
+    only = spec.get('narration_only', False)
+    if type(only) is not bool:
+        raise ValueError('narration_only must be a JSON boolean')
+    lines = spec.get('dialogue_master') or spec.get('dialogue')
+    if not lines and not (spec.get('videos') and spec.get('timing')):        # untimed draft
+        lines = [s['line'] for s in spec.get('scenes', []) if s.get('line')]
+    if only:
+        if lines:
+            raise ValueError('narration_only is true but the spec has character lines. Keep one of the two')
+        return None
+    if not lines:
+        raise ValueError('No character speaks in this film. Write lines into dialogue_master (references/dialogue.md, '
+                         '"Characters speak by default"). Set "narration_only": true only if the user asked for narration only')
+    total = spec.get('timing', {}).get('total_seconds', 0)
+    least = int(total/20+.5)                        # one per 20 s: 2 in 30 s, 3 in 60 s, 5 in 90 s, 6 in 120 s
+    if len(lines) < least:
+        return 'Only %d character line%s in %d s. The default is at least %d, about one per 15-20 s (references/dialogue.md)' % (
+            len(lines), 's' if len(lines) > 1 else '', total, least)
+    return None
+
+
 def validate(spec):
     total, requested, options = limits(spec['timing'])
+    check_voices(spec)
     videos = spec.get('videos', [])
     end = 0
     for i,v in enumerate(videos,1):
@@ -87,6 +118,9 @@ def validate(spec):
             i=positive(cue['clip'],'clip')
             if i>len(videos) or not 0<=cue['start']<cue['end']<=videos[i-1]['seconds']:
                 raise ValueError('Dialogue outside the retained clip')
+            prompt=videos[i-1].get('prompt')
+            if prompt and flat(cue['text']) not in flat(prompt):
+                raise ValueError(f'V{i}: the prompt does not contain the line of {cue["speaker"]}: {cue["text"]}')
     return total,requested,options[-1]
 
 
@@ -231,6 +265,7 @@ if __name__=='__main__':
         if Path(args.out).resolve() in [Path(x).resolve() for x in [args.spec,args.words,args.narration] if x]:
             p.error('Choose a separate output. A replan clears previous previews and prompts.')
         spec=read(args.spec)
+        note=check_voices(spec)
         voice=read(args.words) if args.words else None
         if args.narration or args.sync_dir:
             if not (args.narration and args.sync_dir and voice):
@@ -246,5 +281,7 @@ if __name__=='__main__':
         Path(args.out).write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
         print(result['segmentation'], 'Edit seconds:', ','.join(str(v['seconds']) for v in result['videos']))
         print('Generate:', ','.join(str(v['generate_seconds']) for v in result['videos']))
+        print('Character lines:', len(result['dialogue']) or 'none (narration only)')
+        if note: print('NOTE:', note)
     except (KeyError,ValueError,TypeError) as e:p.error(str(e))
 

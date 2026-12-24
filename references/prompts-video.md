@@ -2,11 +2,11 @@
 
 ## Current defaults
 
-Use **Muse Video 2.0** (`muse_video_2_0`, generate) with **Seedream 5.5** sheets. Start with 9:16, 720p, one approved silent clay clip and numbered images. Follow `duration.md`. Write only the generation duration from the approved clip in each prompt. A 15 s example does not set the limit. Keep totals and cap outside the copied text. Match the approved segment length and check current model limits and quote. Keep the narration separate for the final mix. Seedance 2.0 Fast is an alternative when requested. The following older tests are historical comparisons.
+Use **Muse Video 2.0** (`muse_video_2_0`, generate) with **Seedream 5.5** sheets. Start with 9:16, 720p, one approved silent clay clip and numbered images. Follow `duration.md`. Write only the generation duration from the approved clip in each prompt. A 15 s example does not set the limit. Keep totals and cap outside the copied text. Match the approved segment length and check current model limits and quote. Keep the narration separate for the final mix. Characters speak by default ([dialogue.md](dialogue.md)): every line of `dialogue` goes into its clip's prompt word for word, and native audio stays on. `build_sheet.py` stops when a line is missing. Seedance 2.0 Fast is an alternative when requested. The following older tests are historical comparisons.
 
 ## Historical comparison (15 s, visual tests only)
 
-The audio-off settings and prices below belong to older tests. Check current quotes and request native sound for the present workflow.
+The audio-off settings and prices below belong to older tests. Check current quotes only in connected mode, and request native sound for the present workflow.
 
 | model | settings | credits | cut timing vs clay | notes |
 |---|---|---|---|---|
@@ -54,7 +54,7 @@ Only the current speaker articulates. Keep jaw and head volume steady and all ot
 Clean picture without captions or overlays.
 ```
 
-Add one line entry per utterance. Identify the speaker and visible lip action in the matching shot. Write the spoken words only once, in either the shot or the audio section. Match the clay mouth beats. Do not say “silent acting” or “mouths closed” globally in a voiced clip. For narration-only intervals request quiet room tone, specific effects and closed mouths. For an entire dialogue-free clip replace the dialogue section with ambience and effects only, no speech. Honour explicit silent requests. Keep VO separate. See `dialogue.md` for measurement and mixing.
+Add one line entry per utterance. Identify the speaker and visible lip action in the matching shot. Write the spoken words only once, in either the shot or the audio section. Match the clay mouth beats. Do not say “silent acting” or “mouths closed” globally in a voiced clip. For narration-only intervals request quiet room tone, specific effects and closed mouths. For a clip that has no line of its own replace the dialogue section with ambience and effects only, no speech. Honour explicit silent requests. Keep VO separate. See `dialogue.md` for measurement and mixing.
 
 Example native audio for the 15 s salon scene, with the shot plan from `dialogue.md`:
 

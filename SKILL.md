@@ -1,17 +1,17 @@
 ---
 name: bang-animation-flatink
-description: "Create narrated, flat hand-inked 2D shorts with Seedream 5.5 V4 character sheets, props and backgrounds, and Muse Video 2.0 using a colour-coded three.js clay camera plan. Natural proportions, flat skin, faint cheek speckles, irregular pen strokes, timed character dialogue, VO gap checks, held reactions and travelling shots. Covers true stories, script, approved narration, clay preview, video prompts, captions, thumbnails and a tabbed HTML production sheet. Supports connected generation or manual hand-off. Use for bang-animation-flatink, flatink, flat ink, gaya Zelva, kayak Zelva, cartoon history shorts, clay previs, gray clay sebagai referensi video, production sheet, lembar produksi and tanpa MCP. Seedance 2.0 Fast remains an alternative."
+description: "Create narrated, flat hand-inked 2D shorts with Seedream 5.5 V4 character sheets, props and backgrounds, and Muse Video 2.0 using a colour-coded three.js clay camera plan. Natural proportions, flat skin, faint cheek speckles, irregular pen strokes. Characters speak short lines in native voices by default, also when the user does not ask, with VO gap checks, held reactions and travelling shots. Covers true stories, script, approved narration, clay preview, video prompts, captions, thumbnails and a tabbed HTML production sheet. Manual hand-off by default; generates through a connector or MCP only when the user asks for it. Use for bang-animation-flatink, flatink, flat ink, gaya Zelva, kayak Zelva, cartoon history shorts, clay previs, gray clay sebagai referensi video, production sheet, lembar produksi and tanpa MCP. Seedance 2.0 Fast remains an alternative."
 license: MIT
 metadata:
   author: Bang Tutorial
   author_url: https://youtube.com/bangtutorial
-  version: "1.6.0"
+  version: "1.7.0"
   updated: "2026-12-24"
 ---
 
 # Bang Animation Flatink — flat hand-inked 2D shorts driven by a 3D clay previs
 
-**v1.6.0 · by [Bang Tutorial](https://youtube.com/bangtutorial) · MIT.** What changed in each version: `CHANGELOG.md`.
+**v1.7.0 · by [Bang Tutorial](https://youtube.com/bangtutorial) · MIT.** What changed in each version: `CHANGELOG.md`.
 
 The look combines believable silhouettes and flat colour with fine ink strokes, coral speckles and restrained reactions. Use **Seedream 5.5** for the images and **Muse Video 2.0** for animation unless the user selects another model. Keep body poses steady while the camera travels. The V4 label identifies the prompt style only.
 
@@ -38,25 +38,33 @@ too). The clay must be clean and readable.
 
 ## First step for a new film · duration choices in chat
 
-Before scripting, read `references/duration.md`. Ask only for values the user has not already supplied, in one interactive chat prompt if available. Offer **total finished duration** (30 / 60 / 90 / 120 s or custom) and **maximum per generation** (5 / 10 / 15 / 30 / 45 s or custom). Accept typed answers. Wait for missing values. Do not ask on unrelated tasks, continuation or edits with settings already established. When explicitly delegated, use 90 s and the selected model's verified limit (Muse Video 2.0 normally 30 s). Preserve the video model choice separately.
+Before scripting, read `references/duration.md`. Ask only for values the user has not already supplied, in one interactive chat prompt if available. Offer **total finished duration** (30 / 60 / 90 / 120 s or custom) and **maximum per generation** (5 / 10 / 15 / 30 / 45 s or custom). Accept typed answers. Wait for missing values. Do not ask on unrelated tasks, continuation or edits with settings already established. When explicitly delegated, use 90 s and the selected model's limit from `references/duration.md` (Muse Video 2.0: 30 s). Preserve the video model choice separately. Ask nothing about voices, dialogue, accounts, credits or connectors here: characters speak by default.
 
 Save `timing` in spec.json. Adapt shots to the cap. Plan scenes provisionally, then run `assets/scripts/plan_clips.py` on the measured, aligned VO and shot boundaries. Protect dialogue and travelling shots. Multiple scenes may share a clip. Accept shorter clips as needed. The retained durations must sum to the requested total, and every generation must fit both the chosen cap and model limits. Keep the HTML settings read-only and each video prompt self-contained with clip-local times only.
 
 ## Two ways to run
 
-Decide at the start, from the tools in the session and what the user says:
+**Manual hand-off is the default.** What the user says decides the mode, never the tools that happen to be in the session.
 
-- **Connected:** a media connector is available and the user wants the AI to generate. Follow the workflow table below;
-  check the quote and obtain approval unless the user already requested that generation directly.
-- **Manual hand-off:** no connector, or the user generates in their own tools. Same steps, but voice, images and clips
-  are made by the user from a **production sheet** the AI builds, and the user approves the clay preview before any clip
-  is generated. Stages, file names, the sheet and its scripts: `references/manual-workflow.md`.
+- **Manual hand-off (default):** voice, images and clips are made by the user in their own tools from a **production sheet**
+  the AI builds, and the user approves the clay preview before any clip is generated. Stages, file names, the sheet and its
+  scripts: `references/manual-workflow.md`.
+- **Connected (only on request):** the user asks the AI to generate, or tells it to use a connector, MCP or platform ("generate
+  it for me", "generate langsung", "pakai MCP"). Follow the workflow table below; check the quote and obtain approval
+  unless the user already requested that generation directly. A request for one job, such as the narration, covers that job only.
+
+"Make a video about ..." is not such a request, and neither is naming a model: that only decides which model the prompts are
+written for. **Until the user asks, do not search for, load or call any media connector tool, including read-only ones:
+balance, saved preferences, model lists, voice lists, price quotes.** Do not suggest voices, prices or an account from one. Model limits
+are in `references/duration.md`.
 
 Choose durations, write the script, approve narration, align the shot plan, check images, build clay and review the preview before video generation. Manual sheets may include image prompts alongside the draft script.
 
 ## Direction and sound · use throughout both workflows
 
-Read `references/dialogue.md` before scripting. Use the user's duration and language. Plan short character reactions where they add emotion, with distinct voices and native sound effects. Respect narration-only requests. Keep acted lines out of the narrator recording. Write planned master intervals, exact lines, speakers and delivery under `dialogue_master`. The planner supplies clip-local `dialogue` after VO alignment. Reserve real VO gaps using `assets/scripts/dialogue_sync.py` before staging. Keep the original VO and word times.
+**Characters speak by default.** Every film has short lines acted by its characters, voiced by the video model from the prompt, also when the request never mentions dialogue. Write about one line per 15-20 s: 3-4 in a 60 s film, never fewer than two from 30 s up. Put them in the first script the user sees, marked with who speaks. Do not ask whether the user wants them. Leave them out only when the user asks for narration only ("tanpa dialog", "narasi saja"), and then set `"narration_only": true` in spec.json; `plan_clips.py` and `build_sheet.py` stop on a film without lines otherwise.
+
+Read `references/dialogue.md` before scripting. Use the user's duration and language, with distinct voices and native sound effects. Character voices come from the video prompt: never ask the user to record them, choose voices for them or run them through a text-to-speech tool. Keep acted lines out of the narrator recording. Write planned master intervals, exact lines, speakers and delivery under `dialogue_master`. Once the recording exists, `assets/scripts/spread_vo.py` opens a gap for every line. The planner then supplies clip-local `dialogue` and checks the gaps with `dialogue_sync.py`. Keep the original VO and word times.
 
 Use timed camera beats, an extreme reaction insert where motivated, glances and a steady lip-readable hold for each line. See `references/camera.md` and `references/clay-previs.md`. The clay MP4 is silent. Explicitly request native audio in dialogue clips. Preserve ambience and effects. After generation measure speech instead of assuming requested times. For drift, use `assets/scripts/retime_dialogue.py` on safe intervals if needed. For voiced scenes use `assets/scripts/assemble.py --plan planned.json --dialogue measured.json` with measured cues, verify speech separation, and listen to the exported mix. Never solve competing voices just by lowering one.
 
@@ -66,7 +74,7 @@ For the Script tab, keep plain narrator text and write scene-specific `vo_cues` 
 
 | step | output | gate |
 |---|---|---|
-| 1. script + VO first | script (selected total, with room for dialogue) → `audio/narration.mp3` + Whisper word times | structure from `references/script.md`; user picks the voices; VO approved before any asset |
+| 1. script + VO first | script (selected total, narrator text plus the character lines) → `audio/narration.mp3` + Whisper word times | structure from `references/script.md`; manual: hand over the narrator text and wait for the user's audio file, without asking which voice; connected: the user picks the voice; VO approved before any clay or clip |
 | 2. scene + shot list on the VO | scenes → timed shots (time, size, action, camera move) | scale camera beats to clip length, about four named moves per 15 s (`references/camera.md`); one travelling shot per scene when feasible; quick cuts on actions or motivated reaction inserts |
 | 3. character sheets | Seedream 5.5 · 2K · 16:9, one turnaround per lead and one lineup per group | text-only V4 templates in `references/prompts-image.md`, flat skin, natural proportions, delicate facial ink |
 | 4. backgrounds | Seedream 5.5 · 2K, one empty painting per location | `references/prompts-image.md` background block |
@@ -76,7 +84,7 @@ For the Script tab, keep plain narrator text and write scene-specific `vo_cues` 
 | 8. finish | mixed VO, dialogue, ambience and pop captions | `assets/scripts/assemble.py` and `references/dialogue.md` |
 | 9. thumbnail | one 9:16 poster image with the title in it (Seedream 5.5) | `references/thumbnail.md`: close-up, two-line title partly behind the head, title text ≠ video title; check the spelling |
 
-Quote the model, job length and cost before submission. Obtain approval unless the user already requested that generation directly.
+Connected mode only: quote the model, job length and cost before submission. Obtain approval unless the user already requested that generation directly.
 
 ## Hard rules (learned the hard way)
 
@@ -103,6 +111,12 @@ Quote the model, job length and cost before submission. Obtain approval unless t
    "position markers", describe every character in organic words from the sheets, add the count rule ("one marker is one
    subject, nothing without a marker") and never write block, box or blocky in a video prompt. If shapes still leak, blur
    the clay reference; do not reshape it. Template V4 in `references/prompts-video.md`.
+11. **No connector without a request.** A media connector or MCP in the session is not permission to open it, not even to
+   look up voices, models or prices. Work in manual hand-off until the user asks the AI to generate.
+12. **No film without character voices unless the user asked for one.** Earlier versions called the lines optional, and films
+   came back with a narrator only. Check four places: the script has the lines, `dialogue_master` holds them, every voiced clip's
+   prompt quotes its line with speaker, time and voice, and native audio is on. After generation, transcribe each voiced clip;
+   a missing line is a failed clip, not a detail.
 
 ## Files
 
@@ -128,6 +142,7 @@ Quote the model, job length and cost before submission. Obtain approval unless t
 | `assets/scripts/clay_package.py` | exported clay frames → `preview.mp4` with narration + one blurred reference clip per video |
 | `references/dialogue.md` | timed lines, native sound, VO planning and final checks |
 | `assets/dialogue.example.json` | two local speech cues for one 15 s scene |
+| `assets/scripts/spread_vo.py` | open a gap in the recording for each character line and fit the narration to the target length |
 | `assets/scripts/dialogue_sync.py` | reserve measured VO gaps and remap word times |
 | `assets/scripts/retime_dialogue.py` | optional linked picture and sound correction |
 | `assets/scripts/assemble.py` | join the user's clips, lay the narration, duck clip audio, loudness, captions → final video |

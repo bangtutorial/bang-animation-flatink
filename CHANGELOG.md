@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.7.0 — 2026-12-24
+
+**Characters speak by default.** The guides called character lines optional ("when useful", "any `dialogue_master`"), so a
+request that did not mention dialogue came back as a film with a narrator only. Every film now gets about one short line per
+15-20 s (3-4 in 60 s), voiced by the video model from the prompt and shown in the first script. Only a request for narration
+only removes them (`references/dialogue.md`, hard rule 12).
+
+**Scripts stop on a silent cast.** `plan_clips.py`, `clay_package.py`, `build_sheet.py` and `assemble.py` refuse a timed film
+without character lines unless the spec says `"narration_only": true`, and refuse a video prompt that does not contain its
+line. `plan_clips.py` and `build_sheet.py` also print a note when a film has fewer lines than the default for its length.
+A narration-only project from an earlier version needs that flag once. The first production sheet already shows the
+lines under their scene, before clips are planned, and the Videos tab reminds the user to keep native audio on.
+
+**New `spread_vo.py`.** It opens a gap in the recording for every character line and fits the narration to the target length
+without touching the speech. None of three real recordings had room for the lines as recorded.
+
+**Examples** now carry lines in more than one scene.
+
+## 1.6.1 — 2026-12-24
+
+**No connector without a request.** Manual hand-off is now the default mode, also when a media connector or MCP is present in
+the session. The skill used to pick the mode from the available tools, so a first request could open the connector and come
+back with a list of voices. It now writes the script and the production sheet, and generates through a connector only when the
+user asks for it. Until then it does not call read-only connector tools either: balance, models, voices or prices.
+
 ## 1.6.0 — 2026-12-24
 
 **New default models and look (V4).** Sheets, props and backgrounds use Seedream 5.5 with shorter text-only templates:

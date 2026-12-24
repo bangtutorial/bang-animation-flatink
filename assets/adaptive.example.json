@@ -83,11 +83,28 @@
   ],
   "dialogue_master": [
     {
+      "speaker": "Clerk",
+      "start": 9.2,
+      "end": 9.9,
+      "text": "Tomorrow?",
+      "delivery": "dry baritone in his fifties, puzzled, half to himself",
+      "after_words": 24
+    },
+    {
       "speaker": "Stranger",
       "start": 19.4,
       "end": 20.2,
       "text": "You're early.",
-      "delivery": "softly"
+      "delivery": "soft low alto, amused",
+      "after_words": 51
+    },
+    {
+      "speaker": "Clerk",
+      "start": 44.6,
+      "end": 45.6,
+      "text": "That's my handwriting.",
+      "delivery": "the same dry baritone, startled whisper",
+      "after_words": 98
     }
   ],
   "video_settings": "Muse Video 2.0 · 720p · 9:16 · native audio on",

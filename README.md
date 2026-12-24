@@ -6,7 +6,7 @@
 
 **An agent skill for narrated 2D shorts in a flat, hand-inked cartoon look, made with Seedream 5.5 and Muse Video 2.0 and steered by a 3D clay previs.**
 
-[![Version](https://img.shields.io/badge/version-1.6.0-c8902e?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.7.0-c8902e?style=flat-square)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3fa34d?style=flat-square)](LICENSE)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-1c2a4a?style=flat-square)](#install)
 [![three.js](https://img.shields.io/badge/three.js-r187-000000?style=flat-square)](https://threejs.org)
@@ -54,6 +54,8 @@ alone, orbits and camera moves never came out right.
 
 - **Script structure** for true-story shorts at the selected duration: cold-open hook, stakes, escalation with short acted lines, a late
   name reveal and an ironic closing line. Narration first: the voice-over is settled before any picture is made.
+- **Characters that speak, by default.** Three or four short lines in a 60 s film, voiced by the video model in the
+  language of the film, with white captions. You do not have to ask for them; say "narration only" if you want none.
 - **The look written down**: one flat skin colour, thin slightly wobbly ink lines, hatched blush and tiny ink texture
   marks, natural proportions and held reactions, one proportion system per cast, painted atmospheric backgrounds.
 - **Character sheet and background templates** that work from text only, with a history of earlier templates.
@@ -65,18 +67,18 @@ alone, orbits and camera moves never came out right.
   measured model comparison.
 - **Adaptive clips** follow scene cuts and the measured VO. Choose the total (30/60/90/120 s or custom) and the generation cap (5/10/15/30/45 s or custom) in chat. See [duration planning](references/duration.md).
 - **Thumbnails**: close-up poster layout with the title partly behind the head, rendered by the image model.
-- **Finishing scripts**: word timings (Whisper), clay packaging, clip assembly with narration and ducking, 2-3 word pop
+- **Finishing scripts**: word timings (Whisper), gaps in the narration for the character lines, clay packaging, clip assembly with narration and ducking, 2-3 word pop
   captions, loudness to -14 LUFS, and a cut-timing check against the clay.
 - **Production sheet** for the manual mode: one tabbed HTML page with every prompt to copy and every reference to attach.
 
 ## How a film is made
 
-The skill runs in two modes. **Connected**: a media connector is available and the agent generates (it checks the quote and existing approval before submission). **Manual hand-off**: you generate in your own tools and the agent does everything that is writing or code.
+The skill runs in two modes. **Manual hand-off** is the default: you generate in your own tools and the agent does everything that is writing or code. **Connected** starts only when you ask for it ("generate it for me", "use the MCP"): the agent then generates through your media connector and checks the quote and your approval before submission. Without that request it never opens a connector, not even to list voices or prices.
 
 | # | You | The agent |
 |---|---|---|
-| 1 | choose the total and per-job ceiling | writes the script, proposes provisional cuts, writes every image prompt, builds the production sheet |
-| 2 | record the narration, generate the images, send them back | checks images, locks safe cuts on the measured narration, builds the clay, runs the clip check |
+| 1 | choose the total and per-job ceiling | writes the script with the character lines, proposes provisional cuts, writes every image prompt, builds the production sheet |
+| 2 | record the narration (the narrator only; the video model voices the characters), generate the images, send them back | checks images, opens a gap in the narration for each character line, locks safe cuts on the measured narration, builds the clay, runs the clip check |
 | 3 | watch the clay preview and approve it (or ask for changes) | writes one video prompt per clip with the references to attach |
 | 4 | generate the clips and send them back | checks native speech and effects, joins clips, fits VO into pauses, burns captions, delivers the final MP4 |
 
@@ -158,6 +160,7 @@ git clone https://github.com/bangtutorial/bang-animation-flatink
 SKILL.md                       workflow, two modes, hard rules (read by the agent)
 references/
   script.md                    true-story script structure, line rules, an original example
+  dialogue.md                  character lines: how many, how to write, time, mix and check them
   style.md                     the look: characters, lines, texture marks, backgrounds, motion, camera, captions
   camera.md                    named camera moves with numbers, rules for 9:16
   prompts-image.md             character sheet template (text-only), backgrounds, version history
@@ -169,7 +172,7 @@ references/
   manual-workflow.md           the hand-off mode and the production sheet
 assets/
   clay-starter/                worked clay previs (three.js r187 included), legend, frame-receiving server
-  scripts/                     word times, clay packaging, assembly, captions, cut check, sheet builder and server, thumbnail
+  scripts/                     word times, narration gaps, clip planning, clay packaging, assembly, captions, cut check, sheet builder and server, thumbnail
   sheet-spec.example.json      a complete production sheet spec
 docs/                          README images
 ```

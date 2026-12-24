@@ -49,4 +49,4 @@ Use white text for character speech and yellow for narration. Break cards at eac
 
 ## Narration
 
-Use the requested language, English by default. Start with a calm, dry storyteller. For narration use the selected ElevenLabs voice through the configured voice widget or an approved recording. Keep character lines separate. Request native speech for timed dialogue and retain ambience and selected effects. Use [script.md](script.md) for writing and [dialogue.md](dialogue.md) for alignment. Standard and ElevenLabs v4 affect narrator copy only.
+Use the requested language, English by default. Start with a calm, dry storyteller. For narration use the audio file the user sends, from any TTS or their own recording. Generate it with a connector only when the user asks for that. Keep character lines separate. Every film has them unless the user asked for narration only. Request native speech for them and retain ambience and selected effects. Use [script.md](script.md) for writing and [dialogue.md](dialogue.md) for alignment. Standard and ElevenLabs v4 affect narrator copy only.

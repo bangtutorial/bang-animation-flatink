@@ -148,7 +148,7 @@
         "prop_stagecoach.png",
         "bg_mountain_road.png"
       ],
-      "note": "No dialogue. The gunshot has to land at 11.8 seconds.",
+      "note": "No line in this clip. The gunshot has to land at 11.8 seconds.",
       "out": "video_2.mp4",
       "prompt": "Vertical 9:16, 15 seconds. California, 1880s. Flat hand-inked 2D TV animation. Thin tapered dark outlines, vivid solid clothing colours and softly painted scenery. Use the character designs from images 1 and 2, props from image 3 and scenery from image 4. Keep each person's flat skin tone consistent under soft frontal light. Preserve faint coral speckles across cheeks and nose, two or three irregular fine cheek strokes, small lower-lid ticks and pen-stroke brows.\n\nThe reference video is a camera and staging plan only. Match its path, speed, framing, lens changes and exact cut times. One marker is one subject. Draw only marked subjects in the indicated numbers, places and paths. Redraw every form from the image references with organic anatomy, natural hands and cloth. Marker colours identify positions only.\n\nRestrained limited animation. The camera travels smoothly at full frame rate over held poses. Keep skull, jaw, nose and hair silhouettes stable. Let pupils and brows lead each reaction. Keep the chin level, shoulders quiet and hands at their established contacts until the scripted action. Give one person at a time a clear gesture, then settle into the next pose. For action, turn and reach with natural weight and smooth arcs. Keep cheek speckles and fine ink strokes attached to the face through turns.\n\nCoral marks Black Bart, blue the driver, purple the messenger and gold the stagecoaches.\n\nShots (camera and cast exactly as in the plan):\n0-3.2s: the camera spirals up around Black Bart on the boulder; one stagecoach passes on the road behind, then a second one.\n3.2-5.9s: snap push-in to a medium close-up, both hands steady on the shotgun.\n6.2-8.6s: truck parallax past the bushes to a poem pinned to the tree stump.\n8.6-12.2s: at 11.8 s the shotgun messenger fires with a bright flash.\n12.2-15s: handheld chase; a soft white handkerchief floats down like a leaf onto a manzanita bush.\n\nAudio: natural sounds of the scene. No narrator, no music. No text or subtitles."
     },
@@ -165,9 +165,9 @@
         "bg_mountain_road.png",
         "bg_san_francisco.png"
       ],
-      "note": "No dialogue.",
+      "note": "Character line at 2.6 s. Keep the original native audio.",
       "out": "video_3.mp4",
-      "prompt": "Vertical 9:16, 15 seconds. California, 1880s. Flat hand-inked 2D TV animation. Thin tapered dark outlines, vivid solid clothing colours and softly painted scenery. Use the character designs from images 1 and 2, the mountain road from image 3 and city street from image 4. Keep each person's flat skin tone consistent under soft frontal light. Preserve faint coral speckles across cheeks and nose, two or three irregular fine cheek strokes, small lower-lid ticks and pen-stroke brows.\n\nThe reference video is a camera and staging plan only. Match its path, speed, framing, lens changes and exact cut times. One marker is one subject. Draw only marked subjects in the indicated numbers, places and paths. Redraw every form from the image references with organic anatomy, natural hands and cloth. Marker colours identify positions only.\n\nRestrained limited animation. The camera travels smoothly at full frame rate over held poses. Keep skull, jaw, nose and hair silhouettes stable. Let pupils and brows lead each reaction. Keep the chin level, shoulders quiet and hands at their established contacts until the scripted action. Give one person at a time a clear gesture, then settle into the next pose. For action, turn and reach with natural weight and smooth arcs. Keep cheek speckles and fine ink strokes attached to the face through turns.\n\nTeal marks the detective and coral marks Black Bart.\n\nShots (camera and cast exactly as in the plan):\n0-4s: a tight telephoto shot of the handkerchief on the bush; the detective plucks it and lifts it to his eye.\n4-5.3s: extreme push-in into his eye.\n5.3-7.9s: zoom-blur into a street of laundries.\n7.9-10.4s: a grey-moustached gentleman with a cane steps out of a door; dolly zoom.\n10.4-15s: low hero orbit as he tips his derby, then a crane-up pull-out.\n\nAudio: natural sounds of the scene. No narrator, no music. No text or subtitles."
+      "prompt": "Vertical 9:16, 15 seconds. California, 1880s. Flat hand-inked 2D TV animation. Thin tapered dark outlines, vivid solid clothing colours and softly painted scenery. Use the character designs from images 1 and 2, the mountain road from image 3 and city street from image 4. Keep each person's flat skin tone consistent under soft frontal light. Preserve faint coral speckles across cheeks and nose, two or three irregular fine cheek strokes, small lower-lid ticks and pen-stroke brows.\n\nThe reference video is a camera and staging plan only. Match its path, speed, framing, lens changes and exact cut times. One marker is one subject. Draw only marked subjects in the indicated numbers, places and paths. Redraw every form from the image references with organic anatomy, natural hands and cloth. Marker colours identify positions only.\n\nRestrained limited animation. The camera travels smoothly at full frame rate over held poses. Keep skull, jaw, nose and hair silhouettes stable. Let pupils and brows lead each reaction. Keep the chin level, shoulders quiet and hands at their established contacts until the scripted action. Give one person at a time a clear gesture, then settle into the next pose. For action, turn and reach with natural weight and smooth arcs. Keep cheek speckles and fine ink strokes attached to the face through turns.\n\nTeal marks the detective and coral marks Black Bart.\n\nShots (camera and cast exactly as in the plan):\n0-4s: a tight telephoto shot of the handkerchief on the bush; the detective plucks it and lifts it to his eye. At 2.60–3.60 s only he speaks, low and satisfied, in a gravelly bass: \"A laundry mark.\"\n4-5.3s: extreme push-in into his eye.\n5.3-7.9s: zoom-blur into a street of laundries.\n7.9-10.4s: a grey-moustached gentleman with a cane steps out of a door; dolly zoom.\n10.4-15s: low hero orbit as he tips his derby, then a crane-up pull-out.\n\nNative audio: wind in dry grass, street sounds after 5.3 s, plus the single timed line above. Keep everyone else silent. No narrator, no music. No text or subtitles."
     }
   ],
   "dialogue": [
@@ -178,6 +178,14 @@
       "speaker": "Black Bart",
       "text": "Please throw down the box.",
       "delivery": "polite, measured baritone"
+    },
+    {
+      "clip": 3,
+      "start": 2.6,
+      "end": 3.6,
+      "speaker": "Detective",
+      "text": "A laundry mark.",
+      "delivery": "low, satisfied, gravelly bass"
     }
   ]
 }

@@ -3,14 +3,16 @@
 Studied from the structure of several reference shorts (2026-12-10). Only the *structure* is described here; never copy
 their wording. Write every line yourself.
 
-Plan character lines separately from narrator copy. Use one or two short reactions per dialogue scene when useful. Give each a speaker, voice, delivery, planned start/end in master seconds before segmentation and a visible action. Adjust the proposed times to real VO pauses before the clay. Follow `dialogue.md`.
+**Every script has character lines**, also when the request does not mention dialogue: 3–4 in 60 s, about one per 15–20 s. Only an explicit wish for narration only removes them. Rules, counts and exceptions: `dialogue.md`, "Characters speak by default".
+
+Plan character lines separately from narrator copy. Give each a speaker, voice, delivery, planned start/end in master seconds before segmentation and a visible action. Adjust the proposed times to real VO pauses before the clay. Follow `dialogue.md`.
 
 ## Format
 
-- **Length** follows the target chosen in chat. Estimate 2.4–2.6 spoken words per second of available narrator time after subtracting planned dialogue, reactions and pauses. Use fewer beats for short films. Confirm the pacing against the actual VO.
+- **Length** follows the target chosen in chat. Estimate 2.4–2.6 spoken words per second of available narrator time after subtracting planned dialogue, reactions and pauses. Use fewer beats for short films. Other languages differ: three Indonesian recordings ran at 1.6–2.0 words per second with their pauses, so 60 s with four lines holds about 90–100 narrator words. Confirm the pacing against the actual VO.
 - One true story about one person (or a small group) with a reversal: survival, revenge, scam, rescue, rise and fall.
 - Use the requested language (English by default), present tense, simple words, sentences of 4-15 words. Narrator voice: calm, slightly dry storyteller.
-- Dialogue: short quoted lines scaled to available time. They give the video its "scene" feel.
+- Dialogue: short quoted lines (1–5 words) spread over the film. They turn a narrated slideshow into scenes, so write them together with the narration, not afterwards.
 - The person's name and the "famous" link (film, record, title) are held back until the last 15-20 %.
 
 ## Beat structure (share of running time)
@@ -49,7 +51,7 @@ Pattern: *Why / How + paradox* or *superlative + label*, plus one emoji. Example
 
 ## Example (original, 92 s, Grace Darling)
 
-This full story demonstrates writing. The 15 s clay starter is a separate camera exercise. Extract quoted character lines into `dialogue_master` before recording the narrator.
+This full story demonstrates writing. The 15 s clay starter is a separate camera exercise. Extract quoted character lines into `dialogue_master` before recording the narrator. Its three lines in 92 s are fewer than the current default of five or six.
 
 ```
 // SCENE 1 — open sea, storm, dawn

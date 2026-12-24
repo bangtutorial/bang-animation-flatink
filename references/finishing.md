@@ -1,13 +1,14 @@
 # Script, VO, captions, checks
 
-For native dialogue, read `dialogue.md` first. Use the adaptive planner’s master VO alignment, optional paired picture/audio retiming and `assemble.py --plan planned.json --dialogue measured.json`. Use white dialogue cards, yellow narrator cards. Verify the full mix before delivery.
+Films have native character lines by default. Read `dialogue.md` first. Use the adaptive planner’s master VO alignment, optional paired picture/audio retiming and `assemble.py --plan planned.json --dialogue measured.json`. Use white dialogue cards, yellow narrator cards. Verify the full mix before delivery.
 
 ## VO first
 
 1. Write the script with `script.md` at the selected duration and language, reserving dialogue gaps as in `duration.md`.
-2. Let the user pick the voice (Higgsfield voice widget / ElevenLabs). Generate the VO and approve it before any image.
+2. Manual (default): give the user the narrator text and wait for their audio file, from any TTS or their own recording.
+   Connected, only when the user asked the AI to generate: let them pick the voice, then generate the VO. Approve the VO before building on it.
 3. Whisper word times → `audio/words.json` (`{"words": [{"w": "Grace", "s": 0.0, "e": 0.32}, ...]}`).
-4. Lock safe clip boundaries with `plan_clips.py` using [duration.md](duration.md). A continuous shot may cover several phrases. Keep speech and uninterrupted gestures intact.
+4. Open a gap for every character line with `spread_vo.py` ([dialogue.md](dialogue.md)), then lock safe clip boundaries with `plan_clips.py` using [duration.md](duration.md). A continuous shot may cover several phrases. Keep speech and uninterrupted gestures intact.
 
 ## Captions + VO
 

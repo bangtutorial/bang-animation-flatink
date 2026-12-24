@@ -1,6 +1,6 @@
 # Multiple generations on one master timeline
 
-Use [duration.md](duration.md) for chat choices, planning limits and commands. Use [dialogue.md](dialogue.md) for voice timing. Confirm the current mode, output range, total reference budget, supported lengths and actual quote. Retain the user's selected model and cap. Follow the approval rules in SKILL.md.
+Use [duration.md](duration.md) for chat choices, planning limits and commands. Use [dialogue.md](dialogue.md) for voice timing. Confirm the current mode, output range, total reference budget, supported lengths and, in connected mode only, the actual quote. Retain the user's selected model and cap. Follow the approval rules in SKILL.md.
 
 ## From story to clips
 
@@ -8,7 +8,7 @@ Use [duration.md](duration.md) for chat choices, planning limits and commands. U
 2. Lock the plan with `plan_clips.py`. For example, a 60 s master and 30 s ceiling allow 15 + 10 + 12 + 23 s if the boundaries suit the voice. A 30 s output limit does not require two equal jobs. Never round each cut independently. Use the retained `seconds` for the master and `generate_seconds` for the requested video and reference.
 3. Animate one master, export the full frame sequence, and run `clay_package.py --plan planned.json` as in [duration.md](duration.md). Check each `clay/clay_vN_ref.mp4`. The preview includes aligned narration, while the video reference is silent. Keep the original narration and timestamps for assembly.
 4. After preview approval write one standalone prompt per job. Each prompt starts its clock at zero. Keep recurring cast descriptions, costumes and voice directions consistent. Include only relevant attachments, renumbering images per job. Repeat the location and final pose when continuing a scene. Use the [V4 examples](../assets/clay-starter/LEGEND.md) for staging and sound.
-5. For dialogue, generate native character voices, ambience and effects. Keep VO separate. Inspect actual speech before mixing. For padded jobs keep the intended interval and discard excess tail. Use `assemble.py --plan planned.json` with the original narrator and words. Include `--dialogue measured.json` whenever the plan has dialogue.
+5. Characters speak by default ([dialogue.md](dialogue.md)): generate native character voices, ambience and effects. Keep VO separate. Inspect actual speech before mixing. For padded jobs keep the intended interval and discard excess tail. Use `assemble.py --plan planned.json` with the narrator and words you gave the planner. Include `--dialogue measured.json` unless the film is marked `narration_only`.
 
 ## Continuity and repair
 

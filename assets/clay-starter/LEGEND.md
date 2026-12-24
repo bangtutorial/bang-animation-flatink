@@ -12,6 +12,8 @@ Use this file as a guide for each project's `clay/LEGEND.md`. The bundled [start
 
 ## A · Grace Darling · action and reaction without speech
 
+This is the format for a single clip without a line. The film around it still has character lines by default, as in example B.
+
 From the starter directory run `python serve.py 8770` and open `http://127.0.0.1:8770/?t=3.5`. The 720 × 1280 starter has two rooms and three shots. Its `DIALOGUE` array is empty. The open mouth in the pointing gesture is a facial reaction.
 
 | Clay colour | Hex in `index.html` (`M.` key) | Stands for | Reference image |

@@ -13,6 +13,7 @@ spec.json (paths are relative to the spec file):
   "video_title": "He Robbed 28 Stagecoaches And Got Caught By His Laundry",
   "narration_file": "narration.mp3",                      # the name the user sends the audio back under
   "dialogue": [{"clip":1,"speaker":"Black Bart","start":11.2,"end":13.5,"text":"Please throw down the box.","delivery":"polite"}],
+  "narration_only": false,                                # true only when the user asked for a film without character lines
   "scenes": [{"tag": "V1 · 0-15 s", "text": "narration ...", "vo_cues": [{"tag":"curious"}], "line": "BLACK BART: “Please throw down the box.”"}],
   "images_dir": "refs",                                   # where the user's generated images are (once they exist)
   "images": [{"id": "G1", "title": "Black Bart sheet", "model": "Seedream 5.5", "size": "16:9 · 2K",
@@ -61,8 +62,14 @@ total = sum(int(v.get('seconds', 0)) for v in videos)
 warn = []
 timing = spec.get('timing')
 timing_info = ''
+from plan_clips import check_voices, validate
+try:
+    warn += filter(None, [check_voices(spec)])
+except ValueError as exc:
+    if timing:
+        ap.error(str(exc))
+    warn.append(str(exc))                       # specs written before 1.6 have no timing
 if timing:
-    from plan_clips import validate
     try:
         target, requested, cap = validate(spec)
     except (KeyError, ValueError, TypeError) as exc:
@@ -143,6 +150,25 @@ def cue_text(number, by_scene=False):
     return ' / '.join(rows)
 
 
+def draft_lines(number):
+    """Lines of dialogue_master under their scene while the clip plan does not exist yet."""
+    rows = []
+    for c in spec.get('dialogue_master', []):
+        n, seen, home = c.get('after_words'), 0, len(scenes)
+        for k, s in enumerate(scenes, 1):
+            seen += len(s['text'].split())
+            if (n <= seen) if type(n) is int else (c.get('start', 0) < s.get('end', 0)):
+                home = k
+                break
+        if c.get('scene', home) == number:
+            rows.append(' · '.join(filter(None, [c['speaker'], '“%s”' % c['text'], c.get('delivery', '')])))
+    return ' / '.join(rows)
+
+
+def script_line(s, num):
+    return cue_text(num, True) or (not spec.get('dialogue') and draft_lines(num)) or s.get('line')
+
+
 def narration_v4(scene, number):
     """Insert delivery cues without changing the spoken words or including character lines."""
     text = scene['text']
@@ -170,7 +196,7 @@ def panel_script():
     rows = ''.join(
         '<div class="scene"><span class="tag">%s</span><div class="scene-body"><div class="narr" data-v4="%s">%s</div>%s</div></div>' % (
             E(s.get('tag', '')), E(narration_v4(s, num)), E(s['text']),
-            '<div class="line">%s</div>' % E(cue_text(num, True) or s.get('line')) if cue_text(num, True) or s.get('line') else '')
+            '<div class="line">%s</div>' % E(script_line(s, num)) if script_line(s, num) else '')
         for num,s in enumerate(scenes,1))
     narration = '\n\n'.join(s['text'] for s in scenes)
     return '''<h2>Step 1 · Script</h2>
@@ -274,8 +300,9 @@ def panel_videos():
     return '''<div class="row-head"><h2>Step 4 · Videos</h2><span class="count">%d clips</span></div>
 <p class="lead">Generate %d clips with the same settings: %s. Attach the references in the order shown, because the prompt
 calls the images by number. Click a reference to copy it, then paste it into your video tool with Ctrl+V. You can also
-drag the clip.</p>
-<div class="bar">%s</div>%s''' % (len(videos), len(videos), E(spec.get('video_settings', '')), bar, cards)
+drag the clip.%s</p>
+<div class="bar">%s</div>%s''' % (len(videos), len(videos), E(spec.get('video_settings', '')),
+        ' <b>Keep native audio on: the characters speak in these clips.</b>' if spec.get('dialogue') else '', bar, cards)
 
 
 def panel_send():

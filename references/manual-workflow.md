@@ -1,6 +1,7 @@
 # Manual hand-off workflow (the user generates, the AI writes and assembles)
 
-Use this when the session has no media-generation connector, or the user prefers their own tools. The AI still does
+This is the default way to run, also when the session has a media connector or MCP. Switch to connected generation only when
+the user asks for it (`SKILL.md`, "Two ways to run"). The AI still does
 everything that is code or writing: script, prompts, shot plan, clay previs, checks, final assembly. The user does the three
 generation jobs (voice, images, video clips) and passes the files back through the chat or the project folder.
 
@@ -10,15 +11,15 @@ nothing to tick. Rebuild it at every stage and tell the user which tab is new.
 
 ## Timing and sound
 
-Follow `dialogue.md` in both modes. Start with `dialogue_master` as in `duration.md`. The planner writes top-level `dialogue` for the timed sheet. See `assets/dialogue.example.json`. The sheet displays each local time, speaker, line and delivery on Script, Preview and Videos. Only narrator text is copied by Copy narration. Use the generated scene-to-clip mapping. One scene and one clip need not coincide. Use the old scene `line` field only for untimed drafts. Set native audio ON for all voiced clips. Include each cue inside its generation prompt after preview approval.
+Characters speak by default in both modes (`dialogue.md`). Start with `dialogue_master` as in `duration.md`. The planner writes top-level `dialogue` for the timed sheet. See `assets/dialogue.example.json`. The sheet displays each local time, speaker, line and delivery on Script, Preview and Videos. Only narrator text is copied by Copy narration. Use the generated scene-to-clip mapping. One scene and one clip need not coincide. Before the clips are planned the Script tab shows the lines from `dialogue_master` under their scene, without times. Use the old scene `line` field only for specs without `dialogue_master`. Set native audio ON for all voiced clips. Include each cue inside its generation prompt after preview approval.
 
-For adaptive dialogue work, `plan_clips.py --words … --narration … --sync-dir …` already runs the master alignment. Use its synced VO and words for clay timing. Preserve the original files for assembly. Verify actual speech and mouth frames in a separate measured plan. Correct timing before requesting a new clip.
+For adaptive dialogue work, first open the gaps with `spread_vo.py`, then `plan_clips.py --words … --narration … --sync-dir …` runs the master alignment. Use its synced VO and words for clay timing. Use the `spread_vo.py` pair for assembly and preserve the original recording. Verify actual speech and mouth frames in a separate measured plan. Correct timing before requesting a new clip.
 
 ## Stages
 
 | # | the user sends | the AI does | the AI hands back |
 |---|---|---|---|
-| 1 | story idea, total duration and generation ceiling | script (`script.md`), draft scenes and provisional cuts; image prompts for every sheet, prop, background and the thumbnail (`prompts-image.md`, `thumbnail.md`); `spec.json` with `timing`, `scenes`, `images` and any `dialogue_master` | `sheet.html`: tabs **Script** and **Images** |
+| 1 | story idea, total duration and generation ceiling | script (`script.md`), draft scenes and provisional cuts; image prompts for every sheet, prop, background and the thumbnail (`prompts-image.md`, `thumbnail.md`); `spec.json` with `timing`, `scenes`, `images` and `dialogue_master` (3–4 character lines in 60 s) | `sheet.html`: tabs **Script** and **Images** |
 | 2 | `narration.mp3` + the images | check the images; `word_times.py`; shot list on the word times; clay previs + clip check; `clay_package.py`; add `preview` + `videos` (no prompts yet) | `sheet.html`: tab **Preview** (opens on it) |
 | 3 | "Preview approved", or changes ("V3, start the chase one second later") | on changes: edit the clay, re-export, re-package, rebuild, ask again | new preview, until approved |
 | 4 | (approved) | video prompt per clip (`prompts-video.md`, template V4); fill `prompt`, `attach`, `note`, `out` | `sheet.html`: tabs **Videos** and **Assemble** |
@@ -26,22 +27,25 @@ For adaptive dialogue work, `plan_clips.py --words … --narration … --sync-di
 | 6 | | `assemble.py`: join, narration, captions, loudness | `final.mp4` (+ the thumbnail prompt is already in the Images tab) |
 
 Stage 1 details
-- Write the narration as ONE continuous text the user can record in one take; character lines are kept out of it (the video
-  model voices them) and shown in a yellow box under the relevant scene once mapped. Use scene `line` for untimed drafts.
-- Collect both duration choices in chat before writing the script. Store `timing` and optional `dialogue_master`. Keep scenes independent of job counts. A draft is provisional. See `duration.md`.
+- Write the narration as ONE continuous text the user can record in one take, and the character lines with it, without waiting
+  to be asked. They are kept out of the recording (the video model voices them) and shown in a yellow box under the scene their `after_words` falls in. Check that every line is on the first sheet.
+- Collect both duration choices in chat before writing the script. Store `timing` and `dialogue_master`. Keep scenes independent of job counts. A draft is provisional. See `duration.md`.
 - Image list: one sheet per character (or one cast sheet for extras **per faction**), one prop sheet for anything that must
   look the same twice, one background per location, one thumbnail. Every entry: `id` (G1...), `title`, `model`, `size`,
   `file` (the name the user saves it under), `attach` (usually empty; the thumbnail attaches the hero sheet), `prompt`.
+- In the chat, show the script with the character lines in place, for example **Driver: "No charge, ma'am."**, say that the video
+  model speaks them, and name the lines you invented for a true story.
+- Do not ask which voice the user will use, and do not list or suggest voices from a connector. That goes for characters too.
 - Tell the user in the chat: record or TTS only the narrator text, approve the VO, then generate images and send the assets back
   under the file names on the sheet.
 
 Stage 2 details
 
-The commands below show aligned narration. With no character lines, use the actual approved VO and matching measured timestamp file directly.
+The commands below show aligned narration. Only in a film marked `narration_only`, use the actual approved VO and matching measured timestamp file directly.
 - Put the files where the spec expects them: `audio/narration.mp3`, `refs/<file>` (`images_dir`).
 - Look at the images before building on them: same proportion system across the cast (line the front views up), flat look,
   the right costume. If one is off, give a corrected prompt for that image and wait: a wrong sheet costs every video.
-- Run `python word_times.py audio/narration.mp3 --out audio/words.json`. Check words and adapt pauses to the target. Reserve dialogue gaps and lock the adaptive plan with `plan_clips.py` as in `duration.md`. Use the matching aligned pair for staging and the original input pair for final assembly.
+- Run `python word_times.py audio/narration.mp3 --out audio/words.json`. Check words and adapt pauses to the target. Open the gaps for the character lines with `spread_vo.py`, then lock the adaptive plan with `plan_clips.py` as in `duration.md`. Use the matching aligned pair for staging and the `spread_vo.py` pair for final assembly.
 - Build the clay on those times (`clay-previs.md`, `camera.md`), run the clip check, export the frames, then
   `python clay_package.py --frames clay/frames --plan planned.json --narration planned/narration_sync.wav --out clay`
   → `clay/preview.mp4` (sharp, with narration: for the user) and `clay/clay_vN_ref.mp4` (blurred, silent: the video reference).
@@ -55,13 +59,15 @@ Stage 4 details
 - `attach` is the list of image FILE NAMES in the order the prompt numbers them: the first is "image 1". The sheet shows
   them in that order with the picture, so the user attaches them in the same order after the clay clip.
 - Pass only what the clip needs (the faction in the shot, the background of that location): fewer references, fewer mix-ups.
+- Every character line stands in its clip's prompt with time, speaker and voice; the sheet builder stops when one is missing.
 - `note`: one line the user must not miss (a character line and its second, "keep audio on", a beat that must land on a word).
 - `video_settings`: one line for all clips (model, mode, resolution, ratio, audio). `out`: `video_N.mp4`.
 
 Stage 5 checks, per clip
 - length close to the planned seconds; cut times against the clay (`cut_check.py`);
 - no dummy shapes, no extra people / vehicles / roads (count against the clay);
-- every line is spoken once by the right person (transcribe and inspect lip timing), with no extra speech;
+- every line is spoken once by the right person (transcribe and inspect lip timing), with no extra speech; a clip without its
+  line or without an audio track failed: ask for it again with native audio on;
 - characters match their sheets and each other's proportions.
 If a clip fails, first check whether a timing edit will fix it. If generation is needed, revise only that clip after the required approval.
 
@@ -70,10 +76,10 @@ Stage 6
 Use the locked plan for retained durations. For example, with two clips and native dialogue:
 
 ```
-python assemble.py --videos video/video_1.mp4 video/video_2.mp4 --plan planned.json --narration audio/narration.mp3 --words audio/words.json --dialogue measured.json --out final.mp4
+python assemble.py --videos video/video_1.mp4 video/video_2.mp4 --plan planned.json --narration planned/narration_timed.wav --words planned/words_timed.json --dialogue measured.json --out final.mp4
 ```
 
-Replace paths with the verified files in plan order. Omit `--dialogue` only on projects without spoken character lines. Use `--keep` for selected effects on the master timeline. See [dialogue.md](dialogue.md) for timing repairs.
+Replace paths with the verified files in plan order. Omit `--dialogue` only on `narration_only` projects. Use `--keep` for selected effects on the master timeline. See [dialogue.md](dialogue.md) for timing repairs.
 
 ## Project layout
 
@@ -81,7 +87,7 @@ Replace paths with the verified files in plan order. Omit `--dialogue` only on p
 project/
   spec.json   planned.json   measured.json   sheet.html   final.mp4
   audio/  narration.mp3  words.json
-  planned/  narration_sync.wav  words_sync.json  sync_report.json
+  planned/  narration_timed.wav  words_timed.json  narration_sync.wav  words_sync.json  sync_report.json
   refs/   sheet_*.png  prop_*.png  bg_*.png  thumbnail.png      (the user's images, names from the sheet)
   clay/   index.html  frames/  preview.mp4  clay_v1_ref.mp4 ...
   video/  video_1.mp4 ...                                       (the user's clips)
@@ -139,7 +145,7 @@ clipboard is blocked: buttons then answer "Select the text and copy" / "Right-cl
   video model's maximum length and reference limits.
 - This format needs a video model that accepts a **video reference** plus image references. If the user's tool takes
   images only, say so before stage 2: without the clay the camera goes back to being guessed from the prompt.
-- If native dialogue is unavailable, prepare a separate synchronized character recording with the user's chosen voice. Mix it into the appropriate clip, measure its interval and keep it out of the narrator track. Confirm any script change before dropping a line.
+- If the user's video tool cannot speak at all, say so and offer a separate synchronized character recording instead of dropping the lines. Mix it into the appropriate clip, measure its interval and keep it out of the narrator track. Confirm any script change before dropping a line.
 
 ## Tested (2026-12-10, Black Bart, three 15 s clips)
 

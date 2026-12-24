@@ -1,6 +1,6 @@
 {
   "name": "bang-animation-flatink",
-  "description": "Flat hand-inked 2D shorts with Seedream 5.5 V4 character sheets and Muse Video 2.0. Restrained acting, travelling cameras, colour-coded clay previews, captions and a production sheet.",
+  "description": "Flat hand-inked 2D shorts with Seedream 5.5 V4 character sheets and Muse Video 2.0. Characters that speak, restrained acting, travelling cameras, colour-coded clay previews, captions and a production sheet.",
   "owner": {
     "name": "Bang Tutorial"
   },
@@ -9,8 +9,8 @@
       "name": "bang-animation-flatink",
       "source": "./",
       "displayName": "Bang Animation Flatink",
-      "description": "Flat hand-inked 2D shorts with Seedream 5.5 V4 character sheets and Muse Video 2.0. Restrained acting, travelling cameras, colour-coded clay previews, captions and a production sheet.",
-      "version": "1.6.0",
+      "description": "Flat hand-inked 2D shorts with Seedream 5.5 V4 character sheets and Muse Video 2.0. Characters that speak, restrained acting, travelling cameras, colour-coded clay previews, captions and a production sheet.",
+      "version": "1.7.0",
       "author": {
         "name": "Bang Tutorial",
         "url": "https://youtube.com/bangtutorial"
