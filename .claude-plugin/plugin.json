@@ -1,8 +1,8 @@
 {
   "name": "bang-animation-flatink",
   "displayName": "Bang Animation Flatink",
-  "version": "1.7.0",
-  "description": "Flat hand-inked 2D shorts with Seedream 5.5 V4 character sheets and Muse Video 2.0. Characters that speak, restrained acting, travelling cameras, colour-coded clay previews, captions and a production sheet.",
+  "version": "1.8.1",
+  "description": "Flat hand-inked 2D shorts with GPT Image 2.6 character sheets, Seedream 5.5 backgrounds and Muse Video 2.0. Flat colours, solid shadows. Characters that speak, restrained acting, travelling cameras, colour-coded clay previews, captions and a production sheet.",
   "author": {
     "name": "Bang Tutorial",
     "url": "https://youtube.com/bangtutorial"
@@ -10,5 +10,5 @@
   "homepage": "https://github.com/bangtutorial/bang-animation-flatink",
   "repository": "https://github.com/bangtutorial/bang-animation-flatink",
   "license": "MIT",
-  "keywords": ["animation", "ai-video", "seedream", "muse-video", "seedance", "threejs", "previs", "2d-cartoon", "shorts", "agent-skills"]
+  "keywords": ["animation", "ai-video", "gpt-image", "seedream", "muse-video", "seedance", "threejs", "previs", "2d-cartoon", "shorts", "agent-skills"]
 }

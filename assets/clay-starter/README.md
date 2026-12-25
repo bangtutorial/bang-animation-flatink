@@ -1,6 +1,6 @@
 # clay-starter (worked example v3)
 
-The bundled v3 rig demonstrates Grace Darling in three shots, 15 s at 24 fps. The [V4 legend](LEGEND.md) contains a matching prompt with native effects and a separate Eiffel Tower salon example with two speaking roles. Use the locked job durations from [duration planning](../../references/duration.md) for your project.
+The bundled v3 rig demonstrates Grace Darling in three shots, 15 s at 24 fps. The [V5 legend](LEGEND.md) contains a matching prompt with native effects and a separate Eiffel Tower salon example with two speaking roles. Use the locked job durations from [duration planning](../../references/duration.md) for your project.
 
 | shot | time | what |
 |---|---|---|

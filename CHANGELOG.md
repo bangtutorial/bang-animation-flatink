@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.8.1 — 2026-12-25
+
+**Open hands.** The lead sheet template now asks for relaxed arms and open hands; the first V5 sheet put them on the hips, so
+the video model had no palm to copy. The clay guide allows one hand shape: a flat palm with fingers on an arm that waves,
+throws or lies open. The video prompt asks for complete hands.
+
+## 1.8.0 — 2026-12-25
+
+**Flat characters with solid shadows (V5).** The V4 prompts asked for natural anatomy and said nothing about shadow, so sheets
+came back with modelled cheeks, jaws and noses, and the films looked 3D. V5 asks for one opaque colour per area, at most one
+solid hard-edged shadow on the head and one on the body, a nose drawn as one ink line, a flat blush patch with parallel hatch
+strokes and solid dark hair. The video prompt keeps the drawing flat while the camera moves, takes no light or volume from the
+clay and leaves light, haze and blur to the painted scenery. Tested on one sheet and one 5 s clip with an arcing camera.
+
+**GPT Image 2.6 is the default for character and prop sheets.** With the same prompt Seedream 5.5 still shaded the face. It
+stays the default for backgrounds and thumbnails.
+
+**Characters still speak by default.** The prompts now say how a flat face talks: the mouth switches between a few drawn
+shapes while nose, jaw and head outline stay still.
+
+**Sheet review** starts with flatness, and both worked examples, the example sheet and the prop template use V5.
+
 ## 1.7.0 — 2026-12-24
 
 **Characters speak by default.** The guides called character lines optional ("when useful", "any `dialogue_master`"), so a

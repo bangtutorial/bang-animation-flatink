@@ -38,7 +38,7 @@ mapping into the video prompt.
 **Blocky low-poly stand-ins, never human-like figures (v1.2).** The video model can imitate the clay geometry. v2's
 human-like mannequins (capsule limbs, ball hands) came back with giant round fists. Build every figure from boxes like a
 Roblox / Minecraft avatar: cube head, box torso, box upper and lower arms (the hand is just the end of the forearm box, no
-hand shape), box legs, a frustum skirt. Use the prompt to assign appearance and anatomy to the approved sheets and acting to the shot list.
+hand shape), box legs, a frustum skirt. Use the prompt to assign appearance to the approved sheets and acting to the shot list.
 
 `class Mannequin` in the starter: hips → spine → neck → head, shoulders → elbows → (hand pivot), hips → knees → feet.
 Silhouettes must say who is who even in grey: skirt vs trousers, bun block vs cap, beard block, broad vs slim shoulders.
@@ -51,7 +51,7 @@ Silhouettes must say who is who even in grey: skirt vs trousers, bun block vs ca
   forearm box ends near the camera into square box fists, and timing loosened (one cut 0.85 s late). The model reads the
   clay as structure: whatever is big in the foreground is drawn with that shape. So keep limbs out of the foreground of
   the clay camera (or drop the arms from figures that are close to the lens and describe their gestures in the shot list).
-- **No hand shapes.** The forearm box ends where the hand is. Keep the camera more than ~0.8 m from the box ends unless
+- **No hand shapes, except on an open hand.** The forearm box ends where the hand is. An arm that waves, stops someone, throws or lies open gets a flat palm slab with four finger bars and a thumb in a pale tint of the body colour, for that shot only. In the market film (2026-12-24) a waving arm and two fallen arms ended in bare boxes and came back without hands in three shots; with palms in the clay every hand was complete. Keep the camera more than ~0.8 m from the box ends unless
   the shot is a deliberate hand insert (then describe the hands' action in the shot list).
 - `pose(p)` sets everything from one object per frame: position, yaw, lean, head yaw/pitch, arm and leg angles, `sit`,
   `gaze`, `lid`, `mouth`.
@@ -131,7 +131,7 @@ figure on a boulder, a very low angle under rearing horses) and the blocks fille
 and horses:
 - **Blur the clay video before upload** (`ffmpeg -vf gblur=sigma=7` at 720 x 1280). Silhouettes, positions and the camera
   move stay readable; the crisp box edges the model would copy are gone.
-- **Prompt wording decides the rest** (template V4 in `prompts-video.md`): call the clay a "camera and staging plan"
+- **Prompt wording decides the rest** (template V5 in `prompts-video.md`): call the clay a "camera and staging plan"
   whose dummies are "position markers", describe each character's real look in organic words, add the count rule, and never
   write block / box / blocky / low-poly, not even as a ban. The earlier fix sentence ("... never boxes or blocky shapes")
   worked once and failed once on the same clay (Bart came back as a box man in close shots). Do not round the mannequins

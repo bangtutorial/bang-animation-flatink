@@ -2,7 +2,7 @@
 
 ## Current defaults
 
-Use **Muse Video 2.0** (`muse_video_2_0`, generate) with **Seedream 5.5** sheets. Start with 9:16, 720p, one approved silent clay clip and numbered images. Follow `duration.md`. Write only the generation duration from the approved clip in each prompt. A 15 s example does not set the limit. Keep totals and cap outside the copied text. Match the approved segment length and check current model limits and quote. Keep the narration separate for the final mix. Characters speak by default ([dialogue.md](dialogue.md)): every line of `dialogue` goes into its clip's prompt word for word, and native audio stays on. `build_sheet.py` stops when a line is missing. Seedance 2.0 Fast is an alternative when requested. The following older tests are historical comparisons.
+Use **Muse Video 2.0** (`muse_video_2_0`, generate) with **GPT Image 2.6** character and prop sheets and **Seedream 5.5** backgrounds. Start with 9:16, 720p, one approved silent clay clip and numbered images. Follow `duration.md`. Write only the generation duration from the approved clip in each prompt. A 15 s example does not set the limit. Keep totals and cap outside the copied text. Match the approved segment length and check current model limits and quote. Keep the narration separate for the final mix. Characters speak by default ([dialogue.md](dialogue.md)): every line of `dialogue` goes into its clip's prompt word for word, and native audio stays on. `build_sheet.py` stops when a line is missing. Seedance 2.0 Fast is an alternative when requested. The following older tests are historical comparisons.
 
 ## Historical comparison (15 s, visual tests only)
 
@@ -34,25 +34,29 @@ For current dialogue generation use [dialogue.md](dialogue.md). See [LEGEND.md](
 - With Happy Wan / MAGI-2 you may add a short, *licensed* style clip as video 2 (never a frame or clip from another studio in
   published work).
 
-## V4 · camera and acting prompt
+## V5 · camera and acting prompt
 
 Fill the slots, remove unused image roles and number images in attachment order. Use clip-local seconds. Describe every visible marker by its real-world identity. Include group counts, seat order, hand contacts and the final framing. For another aspect ratio replace 9:16.
 
 ```
-Vertical 9:16, {GENERATE_SECONDS} seconds. {ERA AND PLACE}. Flat hand-inked 2D TV animation. Thin tapered dark outlines, vivid solid clothing colours and softly painted scenery. Use the character designs from {CHARACTER IMAGES}, props from {PROP IMAGES} and locations from {BACKGROUND IMAGES}. Keep each person's flat skin tone consistent under soft frontal light. Preserve faint coral speckles across cheeks and nose, two or three irregular fine cheek strokes, small lower-lid ticks and pen-stroke brows.
+Vertical 9:16, {GENERATE_SECONDS} seconds. {ERA AND PLACE}. Flat 2D cartoon animation. Every character is a flat drawing: one opaque colour per area, thin hand-drawn ink lines, solid dark hair with a flat highlight shape. Copy the drawings from {CHARACTER IMAGES} exactly, with the nose as one ink line from every angle and the same cheek hatch strokes. Shadow on a character is a single solid shape in one darker tone with a crisp edge, and it stays fixed to the drawing while the camera moves. Use props from {PROP IMAGES} and locations from {BACKGROUND IMAGES}. The scenery is one continuous softly painted place that slides behind the characters with parallax. Light rays, haze and depth of field belong to the scenery only. Night, lamplight or sunset tints the whole figure evenly.
 
-The reference video is a camera and staging plan only. Match its path, speed, framing, lens changes and exact cut times. One marker is one subject. Draw only marked subjects in the indicated numbers, places and paths. Redraw every form from the image references with organic anatomy, natural hands and cloth. Marker colours identify positions only.
+The reference video is a camera and staging plan only. Match its path, speed, framing, lens changes and exact cut times. Its surfaces and lighting are unfinished, so take no light, shadow or volume from it. One marker is one subject. Draw only marked subjects in the indicated numbers, places and paths. Redraw every figure as the flat drawing on its sheet, with simply drawn hands and clothes. Every visible hand is complete: a palm, four fingers and a thumb. Props and furniture take their real colours and materials from the image references. Marker colours identify positions only.
 
-Restrained limited animation. Travel smoothly at full frame rate between poses. Settle on each speaker for the line. Keep skull, jaw, nose and hair silhouettes stable. Let pupils and brows lead each reaction. Keep the chin level, shoulders quiet and hands at their established contacts until the scripted action. Give one person at a time a clear gesture, then settle into the next pose. For action, turn and reach with natural weight and smooth arcs. Keep cheek speckles and fine ink strokes attached to the face through turns.
+Restrained limited animation. Travel smoothly at full frame rate between poses. Settle on each speaker for the line. Keep skull, jaw, nose and hair silhouettes stable. Let pupils and brows lead each reaction. Keep the chin level, shoulders quiet and hands at their established contacts until the scripted action. Give one person at a time a clear gesture, then settle into the next pose. For action, turn and reach with smooth arcs. Keep the cheek strokes and ink lines attached to the face through turns. When a character speaks, only the mouth changes: it switches between a few simple flat drawn shapes, a closed line, a small oval and a wide open shape with a flat dark inside, large enough to read. The nose line, jaw and head outline stay still.
 
 {COLOUR TO SUBJECT MAP, WITH IMAGE NUMBER AND APPEARANCE}
 {START–END s, NAMED CAMERA MOVE, SUBJECT COUNT, ACTION, THEN HOLD}
 {NEXT SHOT OR CONTINUATION WITH EXACT CUT TIMES}
 Native audio: {ROOM TONE AND TIMED EFFECTS}. Each scripted line is spoken once in {LANGUAGE}.
 {LOCAL START–END s}: {SPEAKER, APPEARANCE, POSITION} {DELIVERY AND VOICE}: “{EXACT LINE}”
-Only the current speaker articulates. Keep jaw and head volume steady and all other lips closed. No narrator, additional voices or music.
+Only the current speaker's mouth moves. Keep the jaw and head outline still and all other lips closed. No narrator, additional voices or music.
 Clean picture without captions or overlays.
 ```
+
+**Flat characters still speak.** Every film keeps its character lines ([dialogue.md](dialogue.md)). A flat face talks with its mouth shape alone, so give each line a medium close-up or closer, a front or three-quarter view and a mouth that is drawn open during the words. Leave the mouth sentence out only in a clip without a line.
+
+**Flat figure, painted world.** Describe the place as one continuous location, not as separate pieces ("forest on the left, valley behind him"): in the V5 test that wording came back as two paintings joined by a hard vertical edge while the camera arced. Name the colour and material of each piece of furniture, or it keeps the plain marker colour.
 
 Add one line entry per utterance. Identify the speaker and visible lip action in the matching shot. Write the spoken words only once, in either the shot or the audio section. Match the clay mouth beats. Do not say “silent acting” or “mouths closed” globally in a voiced clip. For narration-only intervals request quiet room tone, specific effects and closed mouths. For a clip that has no line of its own replace the dialogue section with ambience and effects only, no speech. Honour explicit silent requests. Keep VO separate. See `dialogue.md` for measurement and mixing.
 
@@ -119,5 +123,5 @@ Keep all shot and timing directions tied to video 1.
 ## Fallback direction only when the user explicitly requests a prompt without clay
 
 ```
-Flat hand-inked 2D animation. Restrained limited animation. Travel smoothly at full frame rate between poses. Settle on each speaker for the line. Keep skull, jaw, nose and hair silhouettes stable. Let pupils and brows lead each reaction. Keep the chin level, shoulders quiet and hands at their established contacts until the scripted action. Give one person at a time a clear gesture, then settle into the next pose. For action, turn and reach with natural weight and smooth arcs. Keep cheek speckles and fine ink strokes attached to the face through turns. Keep each camera move continuous through the reaction.
+Flat 2D cartoon animation. Every character is a flat drawing: one opaque colour per area, thin hand-drawn ink lines, solid dark hair with a flat highlight shape. Copy the drawings from the sheets exactly, with the nose as one ink line from every angle and the same cheek hatch strokes. Shadow on a character is a single solid shape in one darker tone with a crisp edge, and it stays fixed to the drawing while the camera moves. The scenery is one continuous softly painted place that slides behind the characters with parallax. Light rays, haze and depth of field belong to the scenery only. Night, lamplight or sunset tints the whole figure evenly. Restrained limited animation. Travel smoothly at full frame rate between poses. Settle on each speaker for the line. Keep skull, jaw, nose and hair silhouettes stable. Let pupils and brows lead each reaction. Keep the chin level, shoulders quiet and hands at their established contacts until the scripted action. Give one person at a time a clear gesture, then settle into the next pose. For action, turn and reach with smooth arcs. Keep the cheek strokes and ink lines attached to the face through turns. When a character speaks, only the mouth changes: it switches between a few simple flat drawn shapes, a closed line, a small oval and a wide open shape with a flat dark inside, large enough to read. The nose line, jaw and head outline stay still. Keep each camera move continuous through the reaction.
 ```

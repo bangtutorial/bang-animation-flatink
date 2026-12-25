@@ -1,13 +1,13 @@
-# Flatink V4 · clay legend and video prompt examples
+# Flatink V5 · clay legend and video prompt examples
 
-Use this file as a guide for each project's `clay/LEGEND.md`. The bundled [starter](index.html) runs Grace Darling. The Eiffel Tower example documents a separate production test. The clay rig is v3 and the drawing and acting guidance is V4.
+Use this file as a guide for each project's `clay/LEGEND.md`. The bundled [starter](index.html) runs Grace Darling. The Eiffel Tower example documents a separate production test. The clay rig is v3 and the drawing guidance is V5.
 
 ## How to adapt the legend
 
 1. Read [duration](../../references/duration.md) and [dialogue](../../references/dialogue.md). Start with the master shot list and cast. Record colours, real subject names, contacts, entrances, exits, camera landings and voice windows. Each actor needs a distinct marker. Eyes, mouths and costume accents belong to that actor.
 2. Use the locked plan for shot timing. The example clips happen to last 15 s at 24 fps. For a new job use its actual `generate_seconds`. Keep action and speech inside retained `seconds`. Repeat the last quiet frame for any approved padding. Never add a cut inside an unbroken move to fill the cap.
 3. Keep three clocks straight. In the master clay use global seconds. In `chars(t)` and `cam(t)` use seconds since that shot began. In the video prompt use seconds since that clip began, continuing across internal cuts. Subtract the clip offset exactly once. Record master ranges and trim notes outside the copied prompt.
-4. Render one silent, blurred clay MP4 per job and a separate sharp preview with VO and gaps. Inspect the contact sheet and collision report, then get preview approval. Only then write the final prompts. Attach the matching clay first and number only the images in the current job. Use Seedream 5.5 sheets and Muse Video 2.0 unless another model was selected.
+4. Render one silent, blurred clay MP4 per job and a separate sharp preview with VO and gaps. Inspect the contact sheet and collision report, then get preview approval. Only then write the final prompts. Attach the matching clay first and number only the images in the current job. Use GPT Image 2.6 sheets, Seedream 5.5 backgrounds and Muse Video 2.0 unless another model was selected.
 5. Copy only the relevant prompt body. Match the actual ratio, duration, reference order, shot timings, spoken language and delivery. Keep narrator audio and ElevenLabs tags out of the video prompt. A silent camera guide can drive a film with native speech, ambience and effects.
 
 ## A · Grace Darling · action and reaction without speech
@@ -41,9 +41,9 @@ Shot C uses `beatCamera`. Its local arrival times are 0, 2.35 and 2.98 s, with `
 ### Copy-ready example A
 
 ```text
-Vertical 9:16, 15 seconds. Hand-inked 2D historical animation. Fine tapered dark contours, natural proportions, flat clothing colours and softly painted rooms. Keep each face a consistent flat colour under soft frontal light. Preserve faint coral speckles across the cheeks and nose, a few irregular cheek strokes and fine lower-lid ticks through every turn.
+Vertical 9:16, 15 seconds. England, 1838. Flat 2D cartoon animation. Every character is a flat drawing: one opaque colour per area, thin hand-drawn ink lines, solid dark hair with a flat highlight shape. Copy the drawings from images 1 and 2 exactly, with the nose as one ink line from every angle and the same cheek hatch strokes. Shadow on a character is a single solid shape in one darker tone with a crisp edge, and it stays fixed to the drawing while the camera moves. Each painted room is one continuous place that slides behind the characters with parallax. Lamplight, haze and depth of field belong to the scenery only and tint the whole figure evenly.
 
-Use the silent video only as a camera and staging plan. Match framing, path, lens changes, pace, holds and exact cuts. One marker is one subject. Draw only the marked subjects in their places, with the anatomy and costume of the sheets. Move with natural weight, then hold the pose. Let gaze lead reactions. Keep the jaw stable and resting hands in contact.
+Use the silent video only as a camera and staging plan. Match framing, path, lens changes, pace, holds and exact cuts. Its surfaces and lighting are unfinished, so take no light, shadow or volume from it. One marker is one subject. Draw only the marked subjects in their places, each redrawn as the flat drawing on its sheet. Move, then hold the pose. Let gaze lead reactions. Keep the jaw and nose line stable and resting hands in contact.
 
 Coral marks Grace from image 1 with pinned hair, a wool shawl and long skirt. Blue marks William from image 2 with a beard, sailor's cap and heavy coat. In image 3, purple locates the iron stairs and handrail, orange-brown the wooden table and two chairs, green the open book and teal the arched window. Grey scenery follows the stone room, ceiling beams, shelves and furnishings. In image 4, gold marks one brass lighthouse lamp. The surrounding grey scenery is the window frames, railing, sea and storm sky.
 
@@ -58,7 +58,7 @@ Native sound: footsteps on iron during the descent, soft room tone, wind against
 
 The salon test used a 15 s reference with a single internal cut. In the original 60 s edit this excerpt spans 15–30 s. The following times are local to the excerpt. For example, the first planned line starts at 19.40 s on that master. A different segmentation requires fresh local offsets.
 
-**Attachment order** · silent salon clay, then image 1 Poisson V4, image 2 four dealers V4, image 3 invitation and payment props, image 4 hotel salon. The two sheets used Seedream 5.5. Only the invitation appears from the prop sheet. The host stays off camera and silent.
+**Attachment order** · silent salon clay, then image 1 Poisson, image 2 four dealers, image 3 invitation and payment props, image 4 hotel salon. The test was rendered with the earlier V4 drawing style; the prompt below keeps its tested staging, lines and times and uses the V5 drawing style. Only the invitation appears from the prop sheet. The host stays off camera and silent.
 
 | Left to right in the wide shot | Colour in this test | Image and identity |
 |---|---|---|
@@ -86,7 +86,7 @@ The second shot starts at 9.875 s. Its camera lands at shot-local 3.905 s while 
 ```text
 Vertical 9:16, 15 seconds. Paris, 1925. Generate synchronized native audio with exactly two English lines, each spoken once on camera at the indicated time. The silent reference video is a camera and staging plan for framing, timing and lip cues. Match the camera speed, path, lens changes, holds and single cut. One marker is one subject. Draw only the marked subjects in the same places from the supplied images.
 
-Hand-inked 2D TV cartoon. Fine tapered dark outlines, muted coral speckles on cheeks and nose, two fine cheek strokes and tiny lower-lid ticks. Flat skin in soft frontal light. Keep each face and costume consistent. The eyes lead each reaction. Quiet shoulders, hands resting on the table. Only the current speaker articulates, with a stable jaw and head silhouette. Hold each pose while the camera travels.
+Flat 2D cartoon animation. Every character is a flat drawing: one opaque colour per area, thin hand-drawn ink lines, solid dark hair with a flat highlight shape. Copy the drawings from images 1 and 2 exactly, with the nose as one ink line from every angle and the same cheek hatch strokes. Shadow on a character is a single solid shape in one darker tone with a crisp edge, and it stays fixed to the drawing while the camera moves. The salon is one continuous painted room that slides behind them with parallax, and its warm light tints every figure evenly. The eyes lead each reaction. Quiet shoulders, hands resting on the table. When a character speaks, only the mouth changes: it switches between a few simple flat drawn shapes, a closed line, a small oval and a wide open shape with a flat dark inside, large enough to read. The nose line, jaw and head outline stay still. Only the current speaker's mouth moves. Hold each pose while the camera travels.
 
 Exactly five seated adult buyers. The host remains off camera and silent. Left to right: teal marks the man with sideburns in oxblood from image 2, purple the older man with silver hair and spectacles in plum, coral André Poisson from image 1 with chestnut curl, moustache, green suit and gold bow tie, ochre the stout man in camel with a black moustache and goatee, blue the ginger man in slate. The four supporting dealers follow image 2. Five pale yellow markers locate the ivory invitations with red bee seals from image 3. Brown marks the walnut table, chairs and chandelier frame in the painted salon of image 4. Grey locates the walls and closed doors.
 

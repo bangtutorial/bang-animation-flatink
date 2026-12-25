@@ -16,7 +16,7 @@ spec.json (paths are relative to the spec file):
   "narration_only": false,                                # true only when the user asked for a film without character lines
   "scenes": [{"tag": "V1 · 0-15 s", "text": "narration ...", "vo_cues": [{"tag":"curious"}], "line": "BLACK BART: “Please throw down the box.”"}],
   "images_dir": "refs",                                   # where the user's generated images are (once they exist)
-  "images": [{"id": "G1", "title": "Black Bart sheet", "model": "Seedream 5.5", "size": "16:9 · 2K",
+  "images": [{"id": "G1", "title": "Black Bart sheet", "model": "GPT Image 2.6", "size": "16:9 · 2K",
               "file": "sheet_bart.png", "attach": [], "prompt": "..."}],
   "preview": {"file": "clay/preview.mp4",                 # omit until the block-out exists
               "legend": [{"color": "#D9705F", "label": "Black Bart"}]},

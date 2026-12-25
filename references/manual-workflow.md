@@ -22,7 +22,7 @@ For adaptive dialogue work, first open the gaps with `spread_vo.py`, then `plan_
 | 1 | story idea, total duration and generation ceiling | script (`script.md`), draft scenes and provisional cuts; image prompts for every sheet, prop, background and the thumbnail (`prompts-image.md`, `thumbnail.md`); `spec.json` with `timing`, `scenes`, `images` and `dialogue_master` (3–4 character lines in 60 s) | `sheet.html`: tabs **Script** and **Images** |
 | 2 | `narration.mp3` + the images | check the images; `word_times.py`; shot list on the word times; clay previs + clip check; `clay_package.py`; add `preview` + `videos` (no prompts yet) | `sheet.html`: tab **Preview** (opens on it) |
 | 3 | "Preview approved", or changes ("V3, start the chase one second later") | on changes: edit the clay, re-export, re-package, rebuild, ask again | new preview, until approved |
-| 4 | (approved) | video prompt per clip (`prompts-video.md`, template V4); fill `prompt`, `attach`, `note`, `out` | `sheet.html`: tabs **Videos** and **Assemble** |
+| 4 | (approved) | video prompt per clip (`prompts-video.md`, template V5); fill `prompt`, `attach`, `note`, `out` | `sheet.html`: tabs **Videos** and **Assemble** |
 | 5 | `video_1.mp4` ... | check picture and native sound, correct timing first, revise a failed clip only when necessary | "regenerate V3 only", or go on |
 | 6 | | `assemble.py`: join, narration, captions, loudness | `final.mp4` (+ the thumbnail prompt is already in the Images tab) |
 
@@ -44,7 +44,7 @@ Stage 2 details
 The commands below show aligned narration. Only in a film marked `narration_only`, use the actual approved VO and matching measured timestamp file directly.
 - Put the files where the spec expects them: `audio/narration.mp3`, `refs/<file>` (`images_dir`).
 - Look at the images before building on them: same proportion system across the cast (line the front views up), flat look,
-  the right costume. If one is off, give a corrected prompt for that image and wait: a wrong sheet costs every video.
+  the right costume. Reject a sheet with shaded cheeks, jaw or nose (`prompts-image.md`, Sheet review): the clips would look 3D. If one is off, give a corrected prompt for that image and wait: a wrong sheet costs every video.
 - Run `python word_times.py audio/narration.mp3 --out audio/words.json`. Check words and adapt pauses to the target. Open the gaps for the character lines with `spread_vo.py`, then lock the adaptive plan with `plan_clips.py` as in `duration.md`. Use the matching aligned pair for staging and the `spread_vo.py` pair for final assembly.
 - Build the clay on those times (`clay-previs.md`, `camera.md`), run the clip check, export the frames, then
   `python clay_package.py --frames clay/frames --plan planned.json --narration planned/narration_sync.wav --out clay`
@@ -141,7 +141,7 @@ clipboard is blocked: buttons then answer "Select the text and copy" / "Right-cl
 
 ## If the user's tools differ
 
-- Default model labels are Seedream 5.5 (2K) for images and Muse Video 2.0 (720p) for clips. Use V4 prompts. For other tools change `model`, `size`, `video_settings`, and keep each clip within that
+- Default model labels are GPT Image 2.6 (2K) for character and prop sheets, Seedream 5.5 (2K) for backgrounds and the thumbnail, and Muse Video 2.0 (720p) for clips. Use V5 prompts. For other tools change `model`, `size`, `video_settings`, and keep each clip within that
   video model's maximum length and reference limits.
 - This format needs a video model that accepts a **video reference** plus image references. If the user's tool takes
   images only, say so before stage 2: without the clay the camera goes back to being guessed from the prompt.

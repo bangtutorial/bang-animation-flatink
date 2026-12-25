@@ -4,7 +4,7 @@ Every short gets its own illustrated thumbnail, never a video frame. The layout 
 page reads as one series. Pattern observed on the channel that inspired this style (see README credit); the recipe below
 uses only our own sheets and text prompts.
 
-Poster-only treatment: warm edge light, glow and title lettering belong to the thumbnail. Use the approved project sheet here. Generate original character sheets from text and keep animation faces flat and front-lit. Adapt the sample ratio to the requested delivery format.
+Poster-only treatment: warm edge light, glow and title lettering belong to the thumbnail. Use the approved project sheet here. Generate original character sheets from text and keep animation faces flat, without this shading. Adapt the sample ratio to the requested delivery format.
 
 ## Layout rules
 

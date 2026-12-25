@@ -4,9 +4,9 @@
 
 # Bang Animation Flatink
 
-**An agent skill for narrated 2D shorts in a flat, hand-inked cartoon look, made with Seedream 5.5 and Muse Video 2.0 and steered by a 3D clay previs.**
+**An agent skill for narrated 2D shorts in a flat, hand-inked cartoon look, made with GPT Image 2.6, Seedream 5.5 and Muse Video 2.0 and steered by a 3D clay previs.**
 
-[![Version](https://img.shields.io/badge/version-1.7.0-c8902e?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.8.1-c8902e?style=flat-square)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3fa34d?style=flat-square)](LICENSE)
 [![Agent Skills](https://img.shields.io/badge/format-Agent%20Skills-1c2a4a?style=flat-square)](#install)
 [![three.js](https://img.shields.io/badge/three.js-r187-000000?style=flat-square)](https://threejs.org)
@@ -45,7 +45,7 @@ So this skill splits the work:
 1. **3D decides the camera and the staging.** A colour-coded clay block-out in three.js holds every move, framing, cut,
    position and timing, locked to the narration. Each character and each important prop has its own colour.
 2. **The AI decides the look.** Text-only character sheets and painted backgrounds give the flat hand-inked style.
-3. **The prompt maps colours to references** and directs acting, local camera beats, dialogue and sound. See [two worked V4 examples](assets/clay-starter/LEGEND.md).
+3. **The prompt maps colours to references** and directs acting, local camera beats, dialogue and sound. See [two worked V5 examples](assets/clay-starter/LEGEND.md).
 
 In the original lighthouse test Seedance 2.0 matched every cut of the clay within ±0.04 s and kept the characters' identities. With prompts
 alone, orbits and camera moves never came out right.
@@ -148,7 +148,7 @@ git clone https://github.com/bangtutorial/bang-animation-flatink
 
 | To... | You need |
 |---|---|
-| Generate the pictures | Seedream 5.5 · 2K, V4 lead and group sheets, props, painted settings and posters |
+| Generate the pictures | GPT Image 2.6 · 2K for lead and group sheets and props; Seedream 5.5 · 2K for painted settings and posters |
 | Generate the clips | Muse Video 2.0 with the clay reference and numbered images. Seedance 2.0 Fast is an alternative. |
 | Record the narration | any TTS (ElevenLabs or other) or your own voice |
 | Build and export the clay | Python 3 and Chrome, Edge or Chromium |

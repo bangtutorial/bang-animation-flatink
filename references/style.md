@@ -2,13 +2,21 @@
 
 Use the delivery ratio in the brief. The caption values below assume a 1080 × 1920 export at 24 fps.
 
-## Characters · Seedream 5.5 V4
+## Characters · V5, flat with solid shadows
 
-Use natural adult silhouettes around seven heads tall, adjusted for age and build. Distinguish characters by posture, costume and hairstyle. Keep ears, jaw and nose proportionate. Fine near-black tapered lines vary gently in weight. Hair has a solid shape with a few dry-brush streaks. Clothes use flat colours and sparse folds.
+A character is a 2D drawing: shapes cut from coloured paper with ink lines on top. It never looks modelled, also when the camera moves around it.
 
-Facial surface: flat warm salmon-peach skin. Across the upper cheeks and bridge of the nose, a faint broken veil of tiny rusty coral speckles, densest below the eyes, fading unevenly into clean skin. Over each patch draw just two or three longer hairline diagonal ink slashes with varied spacing. Keep the jaw clean. Almond eyes with pale grey whites, round dark brown irises and black pupils. Three tiny downward ticks below each lower lid. Brows built from short individual oblique strokes. Matte flat colour across forehead and jaw. Keep the rest of the page clean and grain-free.
+- **Fill:** one opaque, even colour per area. Folds, cheekbones and creases are ink lines, not tones.
+- **Shadow:** a solid shape in one darker tone with a crisp edge, at most one on the head and one on the body. No soft edge, no second tone, no rim light. It stays fixed to the drawing.
+- **Nose:** one long ink line from every angle. Eyebrows are flat shapes, pupils small and black, the eye whites pale lavender.
+- **Cheeks:** one flat blush patch with a few parallel hatch strokes, plus a few tiny ink dots and ticks on the skin.
+- **Hair and dark cloth:** solid dark shapes with one or two flat highlight shapes.
+- **Line:** thin, near-black, slightly wobbly, with tapered ends.
+- **Body:** about seven heads tall, adjusted for age and build, with one proportion system per cast. Distinguish people by head shape, posture, costume and hair.
+- **Light:** the time of day tints the whole figure evenly. It never paints a shadow on a face.
+- **Speech:** the mouth switches between a few flat drawn shapes. Jaw, nose and head outline stay still.
 
-Adapt complexion and eye colour to the character. Preserve the same base colour under frontal light throughout. Keep the grain local to the nose and cheeks.
+Adapt complexion and eye colour to the character and keep the same base colour in every shot.
 
 ## Backgrounds
 
@@ -16,9 +24,9 @@ Painted more softly and atmospherically than the characters: god rays through ha
 but simple shapes and low detail. The contrast — flat outlined figures over glowing painted rooms and landscapes — is the
 signature of the look.
 
-## Motion · Muse Video 2.0 V4
+## Motion · Muse Video 2.0
 
-Restrained limited animation. Travel smoothly at full frame rate between speaker holds. Keep skull, jaw, nose and hair silhouettes stable. Let pupils and brows lead each reaction. Keep the chin level, shoulders quiet and hands at their established contacts until the scripted action. Give one person at a time a clear gesture, then settle into the next pose. For action, turn and reach with natural weight and smooth arcs. Keep cheek speckles and fine ink strokes attached to the face through turns.
+Restrained limited animation. Travel smoothly at full frame rate between speaker holds. Keep skull, jaw, nose and hair silhouettes stable. Let pupils and brows lead each reaction. Keep the chin level, shoulders quiet and hands at their established contacts until the scripted action. Give one person at a time a clear gesture, then settle into the next pose. For action, turn and reach with smooth arcs. Keep the cheek strokes and ink lines attached to the face through turns.
 
 Animate the camera at full frame rate. Hold a readable pose, make one purposeful move, then settle. Keep contact with the ground and props. For speech the mouth articulates while the jaw outline stays stable. Time reactions to narration beats.
 

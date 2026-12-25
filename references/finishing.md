@@ -46,7 +46,8 @@ Stack the clay and each model's result with labels (ffmpeg `hstack`, each scaled
 | characters swap places/identities | all-grey clay | colour-code the clay, name each colour in the prompt |
 | head sinks into a prop | clay clips | `clay.clipReport()` and fix the clay |
 | faces shaded, purple, rim-lit | backlit close-up, light words near faces | light from the front; "skin always the same flat colour as on the sheets" |
-| faces too clean / vector-like | sheet prompt forbade texture | Seedream 5.5 V4 sheet with scattered cheek speckles and fine tapered strokes |
+| faces too clean / vector-like | sheet prompt forbade texture | V5 sheet: blush patch with parallel hatch strokes, a few ink dots, thin wobbly line |
+| characters look 3D, shaded cheeks or nose | the sheet is shaded, or the prompt asks for anatomy or soft light | new V5 sheet with GPT Image 2.6, V5 style paragraph in the video prompt |
 | timid camera | clay shots all medium and static | vary shot sizes; vary camera pace and settle for reactions |
 | job fails "Total duration of input videos is too long" | Seedance 2.0 total video-ref limit 15 s | check the selected mode and reduce the reference budget or replan the clip |
 | jaw moves while talking | model default lip-sync | clay mouth-only talking + "faces keep their shape" line; talking close-ups short |

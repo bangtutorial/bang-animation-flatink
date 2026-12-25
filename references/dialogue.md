@@ -55,7 +55,7 @@ The tool detects pauses of 160 ms or longer in 10 ms steps, matches each cue to 
 
 ## 2. Film the reaction
 
-Build a distinct entrance, readable hold and exit for each speaker. Aim for about four named moves over 15 s and scale to the scene. Choose one extreme insert on a story beat. Eyes precede a modest head turn. Hold listeners in separate poses and keep hands in contact. Do not run periodic idle sways on seated actors. Show one mouth moving at a time. For rapid action keep natural arcs, weight and momentum.
+Build a distinct entrance, readable hold and exit for each speaker. Aim for about four named moves over 15 s and scale to the scene. Choose one extreme insert on a story beat. Eyes precede a modest head turn. Hold listeners in separate poses and keep hands in contact. Do not run periodic idle sways on seated actors. Show one mouth moving at a time. The mouth switches between a few flat drawn shapes while nose, jaw and head outline stay still, so film the speaker in a medium close-up or closer. For rapid action keep natural arcs, weight and momentum.
 
 Example, Part 2 at 24 fps, local seconds. Adapt to the actual story and measured voice.
 
